@@ -13,23 +13,40 @@ if (isset($_POST['register'])) {
     if ($password !== $password_conf) {
         echo "<script>alert('Password tidak cocok!');</script>";
     } else {
-        // Tentukan Role (Pangkat)
-        $role = 'user';
-        if ($referral_code === 'TOKOKU') {
-            $role = 'admin';
-        }
-
-        // Enkripsi password
-        $password_hashed = password_hash($password, PASSWORD_DEFAULT);
-
-        // Simpan ke database
-        $query = "INSERT INTO users (username, email, password, role) VALUES ('$username', '$email', '$password_hashed', '$role')";
         
-        if (mysqli_query($koneksi, $query)) {
-            echo "<script>alert('Registrasi Berhasil! Silakan Login'); window.location='login.php';</script>";
+        // Cek apakah email sudah ada di database
+        $cek_email = mysqli_query($koneksi, "SELECT email FROM users WHERE email = '$email'");
+        
+        if (mysqli_num_rows($cek_email) > 0) {
+            // Jika email sudah terdaftar, keluarkan peringatan rapi dan batalkan proses
+            echo "<script>
+                    alert('Oops! Email tersebut sudah terdaftar bro. Silakan gunakan email lain atau langsung Login.'); 
+                    window.location.href='register.php';
+                  </script>";
         } else {
-            echo "<script>alert('Gagal registrasi, email mungkin sudah dipakai!');</script>";
-        }
+
+            // Tentukan Role (Pangkat)
+            $role = 'user';
+            if ($referral_code === 'TOKOKU') {
+                $role = 'admin';
+            }
+
+            // Enkripsi password
+            $password_hashed = password_hash($password, PASSWORD_DEFAULT);
+
+            // Simpan ke database
+            $query = "INSERT INTO users (username, email, password, role) VALUES ('$username', '$email', '$password_hashed', '$role')";
+            
+            if (mysqli_query($koneksi, $query)) {
+                // 🔽🔽🔽 KODE DIEDIT: Langsung pindah ke login.php secara instan tanpa pop-up 🔽🔽🔽
+                header("Location: index.php");
+                exit;
+                // 🔼🔼🔼 BATAS KODE DIEDIT 🔼🔼🔼
+            } else {
+                echo "<script>alert('Gagal registrasi, terjadi kesalahan sistem!');</script>";
+            }
+            
+        } // Penutup dari pengecekan email
     }
 }
 // === BATAS KODE LOGIKA PHP ===
