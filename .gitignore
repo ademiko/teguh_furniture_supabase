@@ -1,3 +1,4 @@
-images/bukti/
+public/images/bukti/
 .vercel/
 .env
+.env.local
