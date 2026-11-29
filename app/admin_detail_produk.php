@@ -143,6 +143,7 @@ $q_ulasan = db_query($koneksi, "SELECT u.*, us.username FROM ulasan_produk u JOI
             .btn-edit-wrapper { position: static; margin-top: 30px; text-align: right; }
         }
     </style>
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
 

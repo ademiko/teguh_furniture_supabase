@@ -115,8 +115,9 @@ $dummy_alamat = "Jalan Tenis Meja No. 99, Surakarta";
         .btn-lokasi { background-color: #e5e5e5; border: 1px solid #ccc; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: 600; color: #333; display: flex; align-items: center; gap: 8px; width: fit-content; transition: 0.2s; }
         .btn-lokasi:hover { background-color: #d1d1d1; }
     </style>
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
-<body>
+<body class="pg-otwpesan">
 
     <div class="navbar-wrapper">
         <nav class="navbar">

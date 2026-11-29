@@ -407,8 +407,9 @@ $query_keranjang = db_query($koneksi, "
             .user-info { display: none; }
         }
     </style>
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
-<body>
+<body class="pg-keranjang">
 
     <div class="navbar-wrapper">
         <nav class="navbar">

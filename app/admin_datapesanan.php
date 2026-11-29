@@ -164,6 +164,8 @@ $query_pesanan = db_query($koneksi, "SELECT * FROM pesanan $where_sql ORDER BY i
         .empty-state { text-align: center; padding: 50px; color: #888; }
         .empty-state i { font-size: 3rem; margin-bottom: 15px; color: #ccc; }
     </style>
+    <link rel="stylesheet" href="css/responsive.css">
+    <script src="js/responsive.js" defer></script>
 </head>
 <body>
 

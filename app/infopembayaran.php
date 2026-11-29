@@ -377,6 +377,7 @@ $ulasan_eksisting = ($cek_ulasan && db_num_rows($cek_ulasan) > 0) ? db_fetch_ass
             .status-stepper { overflow-x: auto; padding: 15px; }
         }
     </style>
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
 

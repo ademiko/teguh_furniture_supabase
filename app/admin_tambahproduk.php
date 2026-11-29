@@ -145,6 +145,7 @@ if (isset($_POST['simpan_produk'])) {
         .btn-simpan { background-color: #4b5e2d; color: #fff; border: none; padding: 12px 40px; border-radius: 8px; font-size: 1.1rem; font-weight: 900; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 10px rgba(75, 94, 45, 0.2); }
         .btn-simpan:hover { background-color: #384e1b; transform: translateY(-2px); }
     </style>
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
 

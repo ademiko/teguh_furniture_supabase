@@ -699,6 +699,7 @@ if (isset($_GET['cari'])) {
             }
         }
     </style>
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
 

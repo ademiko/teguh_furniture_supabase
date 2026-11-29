@@ -153,6 +153,7 @@ $query_opsi = db_query($koneksi, "SELECT * FROM opsi_produk WHERE id_produk = '$
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Produk - <?= htmlspecialchars($produk['nama_produk']); ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -186,6 +187,7 @@ $query_opsi = db_query($koneksi, "SELECT * FROM opsi_produk WHERE id_produk = '$
         .btn-simpan { background-color: #4b5e2d; color: #fff; border: none; padding: 12px 40px; border-radius: 8px; font-size: 1rem; font-weight: 800; cursor: pointer; transition: 0.3s; }
         .btn-simpan:hover { background-color: #384e1b; }
     </style>
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
     <div class="topbar">

@@ -1,0 +1,421 @@
+/* ==========================================================================
+   Teguh Furniture - Lapisan Responsif (mobile / tablet / desktop)
+   Dimuat PALING AKHIR di setiap halaman supaya menimpa CSS bawaan halaman.
+   Tampilan desktop (> 1024px) tidak diubah sama sekali.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. DASAR AMAN (semua ukuran layar, tanpa efek ke tampilan desktop)
+   -------------------------------------------------------------------------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+img, video, canvas { max-width: 100%; }
+
+/* Hiasan latar tidak boleh menangkap klik/sentuhan */
+.floor,
+.ambient-glow,
+.tf-page-transition-overlay { pointer-events: none; }
+
+/* --------------------------------------------------------------------------
+   1. HALAMAN LOGIN / DAFTAR / LUPA & RESET PASSWORD  (<= 1024px)
+   Penyebab bug lama: .visual-section memakai "flex: 1.2" sehingga di layout
+   kolom tingginya jadi 0, lalu gambar kursi meluap & menutupi form.
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  body:has(.container > .visual-section) {
+    min-height: 100vh;
+    min-height: 100dvh;
+    justify-content: flex-start;
+  }
+
+  .container > .left-panel {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto 24px;
+  }
+
+  .container > .visual-section {
+    --chair: min(300px, 72vw);
+    flex: 0 0 auto;
+    width: 100%;
+    height: calc(var(--chair) * 1.07);
+    margin: 0;
+    overflow: hidden;
+    z-index: 1;
+    pointer-events: none;          /* hiasan saja, tidak menutupi tombol */
+  }
+  .container > .visual-section .img-kursi {
+    width: var(--chair);
+    bottom: 0;
+    z-index: 2;
+  }
+  .container > .visual-section .img-pohon {
+    width: calc(var(--chair) * 0.42);
+    bottom: 0;
+    transform: translateX(calc(var(--chair) * 0.47));
+    z-index: 1;
+  }
+
+  .floor { height: 12vh; }
+}
+
+@media (max-width: 480px) {
+  body:has(.container > .visual-section) { padding: 14px 12px 24px; }
+  .container > .left-panel h1 { font-size: 1.6rem; margin-bottom: 18px; }
+  .container > .left-panel .login-card,
+  .container > .left-panel .register-card,
+  .container > .left-panel .form-card { padding: 24px 18px; border-radius: 18px; }
+  .container > .left-panel .brand-badge { font-size: 0.75rem; padding: 5px 12px; }
+}
+
+/* --------------------------------------------------------------------------
+   2. NAVBAR HALAMAN PELANGGAN (home, detail, keranjang, pesanan, chat, dll)
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .navbar-wrapper .navbar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 12px;
+    padding: 10px 14px;
+  }
+  .navbar-wrapper .logo { flex: 1 1 auto; min-width: 0; }
+  .navbar-wrapper .logo a { gap: 10px; }
+  .navbar-wrapper .logo img { height: 40px; }
+  .navbar-wrapper .logo-text .teguh { font-size: 1.05rem; }
+  .navbar-wrapper .logo-text .furniture { font-size: 0.7rem; letter-spacing: 1px; }
+
+  .navbar-wrapper .nav-icons { margin-left: auto; gap: 8px; flex: 0 0 auto; }
+  .navbar-wrapper .nav-icons a.icon-btn { width: 40px; height: 40px; }
+
+  /* Kolom pencarian pindah ke baris sendiri, selebar layar */
+  .navbar-wrapper .search-bar {
+    order: 3;
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+  }
+  .navbar-wrapper .search-bar input { padding-top: 10px; padding-bottom: 10px; }
+
+  /* Halaman tanpa bottom-nav: tetap tampilkan tombol keluar, versi ringkas */
+  .navbar-wrapper .user-info { margin-left: 0; padding-left: 12px; gap: 10px; }
+}
+
+@media (max-width: 600px) {
+  .navbar-wrapper .user-info .user-name { display: none; }
+  .navbar-wrapper .user-info { padding-left: 8px; }
+}
+
+/* Header ikut tergulung pada layar kecil agar ruang baca lebih lega */
+@media (max-width: 640px) {
+  .navbar-wrapper:has(.search-bar) { position: relative; }
+}
+
+/* --------------------------------------------------------------------------
+   3. BOTTOM NAV MOBILE (menu bawah)  -> konsisten di <= 900px
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .mobile-bottom-nav {
+    display: flex;
+    height: auto;
+    min-height: 62px;
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+    z-index: 1100;                 /* di atas bar checkout & elemen lain */
+  }
+  .mobile-bottom-nav a { min-height: 52px; font-size: 0.7rem; }
+
+  body:has(.mobile-bottom-nav) { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important; }
+  body:has(.mobile-bottom-nav) .navbar-wrapper .user-info { display: none; }
+  body:has(.mobile-bottom-nav) .btn-paketku-fixed { display: none !important; }
+}
+
+/* --------------------------------------------------------------------------
+   4. HOME  (hero & grid)
+   -------------------------------------------------------------------------- */
+@media (max-width: 992px) {
+  /* Kursi sebelumnya lebih tinggi dari kotaknya sehingga menutupi teks/tombol */
+  .hero .hero-visuals {
+    --chair: min(280px, 70vw);
+    width: 100%;
+    height: calc(var(--chair) * 1.07);
+    pointer-events: none;
+  }
+  .hero .img-hero-kursi { width: var(--chair); bottom: 0; }
+  .hero .img-hero-pohon {
+    width: calc(var(--chair) * 0.42);
+    bottom: 0;
+    transform: translateX(calc(var(--chair) * 0.47));
+  }
+  .hero .hero-text { max-width: 100%; }
+}
+
+@media (max-width: 480px) {
+  .products-grid { gap: 10px !important; }
+  .collection-title { font-size: 1.4rem !important; }
+}
+
+/* --------------------------------------------------------------------------
+   5. DETAIL PRODUK
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .product-top-section { padding: 12px 0 28px; }
+  .product-gallery { width: 100%; }
+  .options-container { display: flex; flex-wrap: wrap; gap: 10px; }
+  .option-card { width: calc(33.333% - 7px); min-width: 88px; }
+  .review-card > * { min-width: 0; }
+  .review-card { gap: 12px; flex-wrap: wrap; }
+  .desc-short, .desc-long, .review-card p { overflow-wrap: anywhere; }
+  .modal-overlay .modal-content { max-height: 92vh; max-height: 92dvh; overflow-y: auto; }
+}
+@media (max-width: 500px) {
+  .option-card { width: calc(50% - 5px); }
+  .breadcrumb { flex-wrap: wrap; font-size: 0.82rem; padding-top: 14px; }
+  .btn-calc, .btn-book, .btn-cart { padding: 13px 18px; }
+}
+
+/* --------------------------------------------------------------------------
+   6. KERANJANG
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  body.pg-keranjang { padding-bottom: calc(210px + env(safe-area-inset-bottom, 0px)) !important; }
+  body.pg-keranjang .bottom-bar {
+    left: 0;
+    transform: none;
+    width: 100%;
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+    z-index: 1050;
+  }
+  body.pg-keranjang .bottom-right { gap: 12px; }
+  body.pg-keranjang .total-price { font-size: 1.35rem; }
+  body.pg-keranjang .page-header { flex-wrap: wrap; gap: 10px; }
+  body.pg-keranjang .item-info { gap: 12px; }
+  body.pg-keranjang .item-details { min-width: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   7. CHAT  (tinggi layar dinamis supaya kolom ketik tidak tertutup menu bawah)
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  body.pg-chat { height: 100vh; height: 100dvh; }
+  body.pg-chat > .chat-container { margin: 10px; min-height: 0; }
+  body.pg-chat .chat-box { min-height: 0; padding: 16px 14px; gap: 10px; }
+  body.pg-chat .chat-input-area { gap: 8px; }
+  body.pg-chat .chat-input-area input { min-width: 0; }
+  body.pg-chat .btn-send { flex: 0 0 auto; }
+}
+
+/* --------------------------------------------------------------------------
+   8. PESANAN SAYA / PAKET AKTIF / INFO PEMBAYARAN
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .order-tabs { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .order-tabs::-webkit-scrollbar { display: none; }
+  .order-tab-btn { flex: 0 0 auto; white-space: nowrap; }
+
+  .status-stepper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .status-stepper .step-item { min-width: 76px; }
+
+  .invoice-header, .audit-card-header, .audit-head { flex-wrap: wrap; gap: 8px; }
+  .product-summary { flex-wrap: wrap; gap: 12px; }
+  .product-summary img { max-width: 100%; }
+  .qr-section { flex-direction: column; text-align: center; align-items: center; }
+  .cta-action-box { flex-direction: column; align-items: stretch; gap: 10px; }
+  .cta-action-box a, .cta-action-box button { width: 100%; justify-content: center; text-align: center; }
+  .rating-select { flex-wrap: wrap; }
+  .nav-back-bar { flex-wrap: wrap; gap: 8px; }
+}
+@media (max-width: 560px) {
+  .info-grid { grid-template-columns: 1fr !important; }
+  .keuangan-grid { grid-template-columns: 1fr !important; }
+}
+
+/* --------------------------------------------------------------------------
+   9. CHECKOUT (otwpesan.php)  - sebelumnya tidak punya media query sama sekali
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  body.pg-otwpesan { padding-bottom: 0; }
+  body.pg-otwpesan .container { padding: 0 14px; }
+  body.pg-otwpesan .navbar { padding: 10px 14px; flex-wrap: wrap; gap: 10px; }
+  body.pg-otwpesan .logo img { height: 42px; }
+  body.pg-otwpesan .search-bar { order: 3; flex: 1 1 100%; max-width: 100%; margin: 0; }
+  body.pg-otwpesan .nav-icons { gap: 14px; }
+  body.pg-otwpesan .user-info { margin-left: 0; padding-left: 10px; gap: 10px; }
+
+  body.pg-otwpesan .status-bar {
+    justify-content: flex-start; gap: 8px; margin: 18px 0;
+    overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px;
+  }
+  body.pg-otwpesan .status-item { padding: 7px 14px; font-size: 0.85rem; white-space: nowrap; flex: 0 0 auto; }
+
+  body.pg-otwpesan .checkout-container { margin-bottom: 190px; }
+  body.pg-otwpesan .product-card-wrapper { padding: 10px; gap: 10px; }
+  body.pg-otwpesan .custom-checkbox { margin-top: 12px; flex: 0 0 auto; }
+  body.pg-otwpesan .product-card { flex-direction: column; gap: 14px; padding: 14px; min-width: 0; }
+  body.pg-otwpesan .img-placeholder { width: 100%; height: 200px; }
+  body.pg-otwpesan .product-details h2 { font-size: 1.25rem; }
+  body.pg-otwpesan .price { font-size: 1.4rem; }
+  body.pg-otwpesan .qty-box { position: static; align-self: flex-end; }
+
+  body.pg-otwpesan .opsi-fiks-item { padding: 12px 14px; gap: 10px; flex-wrap: wrap; }
+  body.pg-otwpesan .opsi-fiks-name { font-size: 0.92rem; }
+  body.pg-otwpesan .opsi-fiks-price { font-size: 0.98rem; }
+  body.pg-otwpesan .info-content { align-items: flex-start; }
+
+  body.pg-otwpesan .bottom-bar {
+    left: 0; transform: none; max-width: 100%;
+    flex-direction: column; align-items: stretch; gap: 10px;
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.1);
+  }
+  body.pg-otwpesan .bottom-right { width: 100%; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
+  body.pg-otwpesan .total-price { font-size: 1.35rem; }
+  body.pg-otwpesan .btn-cart,
+  body.pg-otwpesan .btn-pesan { flex: 1 1 calc(50% - 5px); padding: 12px 10px; font-size: 0.9rem; }
+}
+
+/* --------------------------------------------------------------------------
+   10. PROFIL
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  body.pg-profile .container { margin: 24px auto; padding: 0 14px; }
+  body.pg-profile .navbar { padding: 10px 14px; flex-wrap: wrap; gap: 10px; }
+  body.pg-profile .logo img { height: 42px; }
+  body.pg-profile .search-bar { order: 3; flex: 1 1 100%; max-width: 100%; margin: 0; }
+  body.pg-profile .nav-icons { gap: 14px; }
+  body.pg-profile .user-info { margin-left: 0; padding-left: 10px; gap: 10px; flex-wrap: wrap; }
+  body.pg-profile .profile-card {
+    flex-direction: column; align-items: center; text-align: center; gap: 18px; padding: 26px 18px;
+  }
+  body.pg-profile .profile-icon { font-size: 5rem; }
+  body.pg-profile .profile-details { width: 100%; text-align: left; }
+  body.pg-profile .profile-details h2 { font-size: 1.4rem; }
+  body.pg-profile .info-val { overflow-wrap: anywhere; }
+  body.pg-profile .btn-edit-sandi { display: block; text-align: center; }
+}
+
+/* --------------------------------------------------------------------------
+   11. PANEL ADMIN
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .topbar, .admin-header { padding: 10px 14px !important; flex-wrap: wrap; gap: 10px; }
+  .topbar .logo-area img, .admin-header .logo-section img { height: 38px; }
+  .topbar .logo-text .title { font-size: 1rem; }
+  .topbar .logo-text .address { display: none; }
+  .logo-area, .logo-section { min-width: 0; gap: 10px; }
+
+  .topbar ~ .container, .admin-header ~ .container { padding-left: 14px; padding-right: 14px; }
+  .admin-menu, .nav-tabs {
+    width: 100%;
+    gap: 8px;
+    padding: 8px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .admin-menu::-webkit-scrollbar, .nav-tabs::-webkit-scrollbar { display: none; }
+  .menu-item, .nav-tab { flex: 0 0 auto; padding: 9px 16px; font-size: 0.86rem; white-space: nowrap; }
+
+  .header-action { flex-direction: column; align-items: stretch; gap: 12px; }
+  .header-action .btn-tambah { justify-content: center; text-align: center; }
+  .filter-tabs { flex-wrap: wrap; }
+  .filter-tab { font-size: 0.82rem; padding: 7px 14px; }
+
+  /* Daftar produk admin */
+  .topbar ~ .container .product-card { padding: 16px; gap: 14px; }
+  .topbar ~ .container .product-card .product-img { width: 100%; height: 190px; }
+  .admin-actions { min-width: 0; }
+
+  /* Form tambah/edit produk */
+  .topbar ~ .container { margin-top: 18px; margin-bottom: 18px; }
+  .opsi-grid { grid-template-columns: 1fr; }
+  .form-actions { flex-direction: column-reverse; }
+  .form-actions > * { width: 100%; text-align: center; justify-content: center; }
+
+  /* Modal admin */
+  .modal > .modal-content { margin: 12% auto; width: 92%; max-height: 86vh; max-height: 86dvh; overflow-y: auto; padding: 20px 16px; }
+  .modal .modal-img { max-height: 60vh; }
+
+  /* Ulasan */
+  .review-header { flex-direction: column; gap: 8px; }
+
+  /* Dashboard */
+  .dashboard-grid { gap: 16px; }
+  .chart-box, .side-box { padding: 16px; }
+}
+@media (max-width: 480px) {
+  .stats-cards { grid-template-columns: 1fr; }
+  .card-info h2 { font-size: 1.6rem; }
+  .table-title { flex-direction: column; align-items: flex-start !important; gap: 10px; font-size: 1.2rem; }
+  .table-title .btn-aksi { width: 100%; text-align: center; }
+}
+
+/* --------------------------------------------------------------------------
+   12. TABEL ADMIN -> KARTU DI MOBILE (label diisi otomatis oleh responsive.js)
+   -------------------------------------------------------------------------- */
+.table-container { -webkit-overflow-scrolling: touch; }
+
+@media (max-width: 768px) {
+  .table-container { padding: 14px; background: transparent; box-shadow: none; overflow-x: visible; }
+  .table-container table { min-width: 0 !important; width: 100%; border-collapse: separate; border-spacing: 0; }
+  .table-container table thead { display: none; }
+  .table-container table,
+  .table-container table tbody,
+  .table-container table tr,
+  .table-container table td { display: block; width: 100%; }
+
+  .table-container table tr {
+    background: #ffffff;
+    border: 1px solid #e5eaee;
+    border-radius: 14px;
+    margin-bottom: 14px;
+    padding: 6px 14px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+  }
+  .table-container table td {
+    border-bottom: 1px dashed #e3e8ec;
+    padding: 10px 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .table-container table td:last-child { border-bottom: none; }
+  .table-container table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #4b5e2d;
+    margin-bottom: 5px;
+  }
+  /* Baris "kosong" (colspan) tampil sebagai pesan biasa */
+  .table-container table td[colspan]::before { display: none; }
+
+  .table-container .form-status { flex-wrap: wrap; }
+  .table-container .select-status { flex: 1 1 160px; min-width: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   13. FORM: cegah auto-zoom iOS & tombol mudah disentuh
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+  select,
+  textarea { font-size: 16px; }
+
+  .btn-aksi, .btn-act, .btn-lihat, .btn-logout { min-height: 38px; }
+}
+
+/* --------------------------------------------------------------------------
+   14. Hormati preferensi "kurangi gerakan"
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .floating-elem, .animate-enter, .animate-scale-in { animation: none !important; }
+}

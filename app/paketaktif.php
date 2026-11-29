@@ -671,6 +671,7 @@ $link_qr_code = "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data="
             .timeline-audit-card h3 { font-size: 1.1rem; }
         }
     </style>
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
 

@@ -297,6 +297,7 @@ $count_semua = db_fetch_assoc(db_query($koneksi, "SELECT COUNT(*) as total FROM 
             .btn-act { flex: 1; }
         }
     </style>
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
 

@@ -75,8 +75,9 @@ $data_user = db_fetch_assoc($query_user);
         }
         .btn-edit-sandi:hover { background-color: #273812; }
     </style>
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
-<body>
+<body class="pg-profile">
 
     <div class="navbar-wrapper">
         <nav class="navbar">

@@ -299,6 +299,7 @@ if (isset($_POST['login'])) {
             .visual-section:hover .img-kursi { transform: translateX(50%) scaleX(-1) translateY(-4px); }
         }
     </style>
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
     <div class="ambient-glow"></div>

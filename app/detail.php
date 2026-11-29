@@ -509,6 +509,7 @@ if(!$produk) {
             .modal-content { padding: 24px 18px; width: 95%; }
         }
     </style>
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
 

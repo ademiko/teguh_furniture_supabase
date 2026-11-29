@@ -71,6 +71,7 @@ $query_ulasan = db_query($koneksi, "SELECT u.*, p.nama_produk, us.username
         .btn-submit { background: #4b5e2d; color: white; border: none; padding: 8px 20px; border-radius: 5px; font-weight: bold; cursor: pointer; transition: 0.3s; }
         .btn-submit:hover { background: #384e1b; }
     </style>
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
 

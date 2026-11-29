@@ -186,8 +186,9 @@ if (!isset($_SESSION['login']) || $_SESSION['role'] !== 'user') {
             .btn-send { width: 42px; height: 42px; font-size: 1rem; }
         }
     </style>
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
-<body>
+<body class="pg-chat">
 
     <div class="navbar-wrapper">
         <nav class="navbar">

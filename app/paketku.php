@@ -526,6 +526,7 @@ if (!in_array($tab_aktif, ['semua', 'proses', 'selesai'])) {
             .btn-action-group .btn-lihat { width: 100%; }
         }
     </style>
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
 

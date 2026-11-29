@@ -254,6 +254,7 @@ $q_action_needed = db_query($koneksi, "SELECT * FROM pesanan WHERE status_pesana
             .dashboard-grid { grid-template-columns: 1fr; }
         }
     </style>
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
 

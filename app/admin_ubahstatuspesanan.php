@@ -65,6 +65,8 @@ $query_pesanan = db_query($koneksi, "SELECT * FROM pesanan WHERE sudah_dibayar >
         .btn-simpan:hover { background-color: #218838; }
         .badge-bayar { background-color: #d4edda; color: #155724; padding: 5px 10px; border-radius: 15px; font-size: 0.8rem; font-weight: bold; }
     </style>
+    <link rel="stylesheet" href="css/responsive.css">
+    <script src="js/responsive.js" defer></script>
 </head>
 <body>
 
