@@ -614,7 +614,7 @@ if (!in_array($tab_aktif, ['semua', 'proses', 'selesai'])) {
                 <!-- KARTU PESANAN BISA DI-KLIK UNTUK MENUJU DETAIL PROSES -->
                 <div class="pesanan-card" onclick="location.href='paketaktif.php?id=<?= $row['id_pesanan']; ?>'">
                     <div class="pesanan-img">
-                        <img src="images/<?= htmlspecialchars($row['gambar_utama']); ?>" alt="Produk">
+                        <img src="<?= htmlspecialchars(get_image_url($row['gambar_utama'])); ?>" alt="Produk">
                     </div>
                     
                     <div class="pesanan-info">

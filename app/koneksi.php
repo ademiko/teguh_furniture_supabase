@@ -99,4 +99,69 @@ function db_error($k) {
     global $db_last_error;
     return $db_last_error;
 }
+
+/* ---------- Supabase Storage Upload & Image Resolver Helper ---------- */
+define('SUPABASE_STORAGE_URL', getenv('SUPABASE_URL') ?: 'https://idpmgyrgkceiwothabck.supabase.co');
+define('SUPABASE_STORAGE_KEY', getenv('SUPABASE_KEY') ?: '');
+define('SUPABASE_STORAGE_BUCKET', getenv('SUPABASE_BUCKET') ?: 'furnitur');
+
+/**
+ * Upload file ke Supabase Storage
+ * Mengembalikan URL publik file jika berhasil, atau false jika gagal.
+ */
+function upload_ke_supabase_storage($tmp_path, $destination_path, $mime_type = '') {
+    if (!file_exists($tmp_path)) {
+        return false;
+    }
+    
+    $file_content = file_get_contents($tmp_path);
+    if ($file_content === false) {
+        return false;
+    }
+
+    if (empty($mime_type)) {
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mime_type = finfo_file($finfo, $tmp_path);
+        finfo_close($finfo);
+    }
+
+    $clean_path = ltrim($destination_path, '/');
+    $bucket = SUPABASE_STORAGE_BUCKET;
+    $url = rtrim(SUPABASE_STORAGE_URL, '/') . "/storage/v1/object/$bucket/$clean_path";
+
+    $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $file_content);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        "Authorization: Bearer " . SUPABASE_STORAGE_KEY,
+        "apikey: " . SUPABASE_STORAGE_KEY,
+        "Content-Type: " . ($mime_type ?: 'application/octet-stream'),
+        "x-upsert: true"
+    ]);
+
+    $response = curl_exec($ch);
+    $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    if ($http_code === 200 || $http_code === 201) {
+        return rtrim(SUPABASE_STORAGE_URL, '/') . "/storage/v1/object/public/$bucket/$clean_path";
+    }
+    
+    return false;
+}
+
+/**
+ * Resolver URL gambar:
+ * Mendukung URL eksternal (Supabase/CDN) maupun path lokal (images/...)
+ */
+function get_image_url($path) {
+    if (empty($path)) {
+        return 'images/kursi.png';
+    }
+    if (preg_match('/^https?:\/\//i', $path)) {
+        return $path;
+    }
+    return 'images/' . ltrim($path, '/');
+}
 ?>

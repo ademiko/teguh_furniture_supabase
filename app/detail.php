@@ -561,7 +561,7 @@ if(!$produk) {
             <div class="product-top-section animate-enter">
                 <div class="product-gallery">
                     <div class="main-img-box">
-                        <img src="images/<?= htmlspecialchars($produk['gambar_utama']); ?>" alt="<?= htmlspecialchars($produk['nama_produk']); ?>">
+                        <img src="<?= htmlspecialchars(get_image_url($produk['gambar_utama'])); ?>" alt="<?= htmlspecialchars($produk['nama_produk']); ?>">
                     </div>
                     
                     <div class="options-title">
@@ -575,7 +575,7 @@ if(!$produk) {
                         ?>
                         <div class="option-card">
                             <div class="thumb-box">
-                                <img src="images/<?= htmlspecialchars($opsi['gambar_opsi']); ?>" alt="<?= htmlspecialchars($opsi['nama_opsi']); ?>">
+                                <img src="<?= htmlspecialchars(get_image_url($opsi['gambar_opsi'])); ?>" alt="<?= htmlspecialchars($opsi['nama_opsi']); ?>">
                             </div>
                             <label class="option-label">
                                 <input type="checkbox" name="opsi[]" class="opsi-checkbox" value="<?= $opsi['id_opsi']; ?>" data-harga="<?= $opsi['harga_tambahan']; ?>">

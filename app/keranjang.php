@@ -490,7 +490,7 @@ $query_keranjang = db_query($koneksi, "
                     <input type="checkbox" class="custom-checkbox item-checkbox" name="id_keranjang[]" value="<?= $item['id_keranjang']; ?>" data-harga="<?= $subtotal_item; ?>" checked>
                     
                     <div class="item-info">
-                        <img src="images/<?= htmlspecialchars($item['gambar_utama']); ?>" alt="Gambar Produk" class="item-img">
+                        <img src="<?= htmlspecialchars(get_image_url($item['gambar_utama'])); ?>" alt="Gambar Produk" class="item-img">
                         <div class="item-details">
                             <h3><?= htmlspecialchars($item['nama_produk']); ?></h3>
                             <div class="item-desc">

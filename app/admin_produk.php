@@ -354,7 +354,7 @@ $count_semua = db_fetch_assoc(db_query($koneksi, "SELECT COUNT(*) as total FROM 
             ?>
                 <div class="product-card <?= $is_arsip ? 'is-arsip' : ''; ?>">
                     <div class="product-img">
-                        <img src="images/<?= htmlspecialchars($row['gambar_utama']); ?>" alt="<?= htmlspecialchars($row['nama_produk']); ?>">
+                        <img src="<?= htmlspecialchars(get_image_url($row['gambar_utama'])); ?>" alt="<?= htmlspecialchars($row['nama_produk']); ?>">
                         <?php if ($is_arsip): ?>
                             <span class="soldout-badge"><i class="fa-solid fa-ban"></i> Habis / Arsip</span>
                         <?php endif; ?>

@@ -54,21 +54,25 @@ if (isset($_POST['simpan'])) {
 
     // 2. Update Gambar Utama & Hapus Gambar Lama
     if (isset($_FILES['gambar_utama']['name']) && $_FILES['gambar_utama']['name']) {
-        // Hapus file lama fisik
+        // Hapus file lama fisik jika ada
         $query_old = db_query($koneksi, "SELECT gambar_utama FROM produk WHERE id_produk='$id'");
         $data_old = db_fetch_assoc($query_old);
         if ($data_old['gambar_utama'] && file_exists("images/".$data_old['gambar_utama'])) {
-            unlink("images/".$data_old['gambar_utama']); 
+            @unlink("images/".$data_old['gambar_utama']); 
         }
 
         // Bikin nama file baru yang rapi: paket_[id]_[namaproduk].[ext]
         $ext = pathinfo($_FILES['gambar_utama']['name'], PATHINFO_EXTENSION);
         $nama_bersih = preg_replace('/[^A-Za-z0-9]/', '_', $nama_produk); // Ubah spasi/simbol jadi underscore
-        $nama_file_baru = "paket_" . $id . "_" . $nama_bersih . "." . $ext;
-        $path_db = "produk/" . $nama_file_baru; // Disimpan dengan prefix foldernya
+        $nama_file_baru = "paket_" . $id . "_" . $nama_bersih . "_" . time() . "." . $ext;
+        $path_db = "produk/" . $nama_file_baru;
 
-        move_uploaded_file($_FILES['gambar_utama']['tmp_name'], "images/" . $path_db);
-        db_query($koneksi, "UPDATE produk SET gambar_utama = '$path_db' WHERE id_produk = '$id'");
+        // Upload ke Supabase Storage
+        $url_storage = upload_ke_supabase_storage($_FILES['gambar_utama']['tmp_name'], $path_db, $_FILES['gambar_utama']['type'] ?? '');
+        $final_path = $url_storage ? $url_storage : $path_db;
+
+        @move_uploaded_file($_FILES['gambar_utama']['tmp_name'], "images/" . $path_db);
+        db_query($koneksi, "UPDATE produk SET gambar_utama = '$final_path' WHERE id_produk = '$id'");
     }
 
     // 3. Update Opsi yang sudah ada
@@ -80,21 +84,16 @@ if (isset($_POST['simpan'])) {
 
             $file_input_name = 'gambar_opsi_' . $id_opsi;
             if (isset($_FILES[$file_input_name]) && $_FILES[$file_input_name]['name']) {
-                // Hapus file opsi lama
-                $query_old_opsi = db_query($koneksi, "SELECT gambar_opsi FROM opsi_produk WHERE id_opsi='$id_opsi'");
-                $data_old_opsi = db_fetch_assoc($query_old_opsi);
-                if ($data_old_opsi['gambar_opsi'] && file_exists("images/".$data_old_opsi['gambar_opsi'])) {
-                    unlink("images/".$data_old_opsi['gambar_opsi']); 
-                }
-
-                // Bikin nama file baru yang rapi: opsi_paket[id]_[namaopsi]_[idopsi].[ext]
                 $ext = pathinfo($_FILES[$file_input_name]['name'], PATHINFO_EXTENSION);
                 $nama_opsi_bersih = preg_replace('/[^A-Za-z0-9]/', '_', $nama_opsi);
-                $nama_file_opsi = "opsi_paket" . $id . "_" . $nama_opsi_bersih . "_" . $id_opsi . "." . $ext;
+                $nama_file_opsi = "opsi_paket" . $id . "_" . $nama_opsi_bersih . "_" . $id_opsi . "_" . time() . "." . $ext;
                 $path_db_opsi = "opsi/" . $nama_file_opsi;
 
-                move_uploaded_file($_FILES[$file_input_name]['tmp_name'], "images/" . $path_db_opsi);
-                db_query($koneksi, "UPDATE opsi_produk SET gambar_opsi = '$path_db_opsi' WHERE id_opsi = '$id_opsi'");
+                $url_opsi_storage = upload_ke_supabase_storage($_FILES[$file_input_name]['tmp_name'], $path_db_opsi, $_FILES[$file_input_name]['type'] ?? '');
+                $final_opsi_path = $url_opsi_storage ? $url_opsi_storage : $path_db_opsi;
+
+                @move_uploaded_file($_FILES[$file_input_name]['tmp_name'], "images/" . $path_db_opsi);
+                db_query($koneksi, "UPDATE opsi_produk SET gambar_opsi = '$final_opsi_path' WHERE id_opsi = '$id_opsi'");
             }
         }
     }
@@ -113,12 +112,14 @@ if (isset($_POST['simpan'])) {
                 if (isset($_FILES['gambar_opsi_baru']['name'][$index]) && $_FILES['gambar_opsi_baru']['name'][$index]) {
                     $ext = pathinfo($_FILES['gambar_opsi_baru']['name'][$index], PATHINFO_EXTENSION);
                     $nama_opsi_bersih = preg_replace('/[^A-Za-z0-9]/', '_', $nama_baru);
-                    $nama_file_opsi = "opsi_paket" . $id . "_" . $nama_opsi_bersih . "_" . $id_opsi_baru . "." . $ext;
+                    $nama_file_opsi = "opsi_paket" . $id . "_" . $nama_opsi_bersih . "_" . $id_opsi_baru . "_" . time() . "." . $ext;
                     $path_db_opsi = "opsi/" . $nama_file_opsi;
                     
-                    move_uploaded_file($_FILES['gambar_opsi_baru']['tmp_name'][$index], "images/" . $path_db_opsi);
-                    // Update field gambar di database setelah berhasil upload
-                    db_query($koneksi, "UPDATE opsi_produk SET gambar_opsi = '$path_db_opsi' WHERE id_opsi = '$id_opsi_baru'");
+                    $url_opsi_baru = upload_ke_supabase_storage($_FILES['gambar_opsi_baru']['tmp_name'][$index], $path_db_opsi, $_FILES['gambar_opsi_baru']['type'][$index] ?? '');
+                    $final_opsi_baru = $url_opsi_baru ? $url_opsi_baru : $path_db_opsi;
+
+                    @move_uploaded_file($_FILES['gambar_opsi_baru']['tmp_name'][$index], "images/" . $path_db_opsi);
+                    db_query($koneksi, "UPDATE opsi_produk SET gambar_opsi = '$final_opsi_baru' WHERE id_opsi = '$id_opsi_baru'");
                 }
             }
         }

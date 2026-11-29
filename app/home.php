@@ -820,7 +820,7 @@ if (isset($_GET['cari'])) {
                         <span class="prod-badge-discount">10% off</span>
                         
                         <div class="prod-img-wrap">
-                            <img src="images/<?= htmlspecialchars($row['gambar_utama']); ?>" alt="<?= htmlspecialchars($row['nama_produk']); ?>" loading="lazy">
+                            <img src="<?= htmlspecialchars(get_image_url($row['gambar_utama'])); ?>" alt="<?= htmlspecialchars($row['nama_produk']); ?>" loading="lazy">
                         </div>
                         
                         <div class="prod-info">

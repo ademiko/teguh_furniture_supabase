@@ -27,17 +27,22 @@ if (isset($_POST['simpan_produk'])) {
     // Ambil ID Produk yang barusan banget dibuat
     $id_produk_baru = db_insert_id($koneksi);
 
-    // 2. Proses Upload Gambar Utama (Rename & Pindahkan)
+    // 2. Proses Upload Gambar Utama (Rename & Upload ke Supabase Storage / lokal)
     if (isset($_FILES['gambar_utama']['name']) && $_FILES['gambar_utama']['name'] != '') {
         $ext = pathinfo($_FILES['gambar_utama']['name'], PATHINFO_EXTENSION);
         $nama_bersih = preg_replace('/[^A-Za-z0-9]/', '_', $nama_produk); 
-        $nama_file_baru = "paket_" . $id_produk_baru . "_" . $nama_bersih . "." . $ext;
+        $nama_file_baru = "paket_" . $id_produk_baru . "_" . $nama_bersih . "_" . time() . "." . $ext;
         $path_db = "produk/" . $nama_file_baru; 
 
-        move_uploaded_file($_FILES['gambar_utama']['tmp_name'], "images/" . $path_db);
+        // Upload ke Supabase Storage
+        $url_storage = upload_ke_supabase_storage($_FILES['gambar_utama']['tmp_name'], $path_db, $_FILES['gambar_utama']['type'] ?? '');
+        $final_path = $url_storage ? $url_storage : $path_db;
+
+        // Cadangan lokal jika berjalan di localhost
+        @move_uploaded_file($_FILES['gambar_utama']['tmp_name'], "images/" . $path_db);
         
-        // Update tabel produk untuk memasukkan path gambar yang benar
-        db_query($koneksi, "UPDATE produk SET gambar_utama = '$path_db' WHERE id_produk = '$id_produk_baru'");
+        // Update tabel produk untuk memasukkan URL / path gambar
+        db_query($koneksi, "UPDATE produk SET gambar_utama = '$final_path' WHERE id_produk = '$id_produk_baru'");
     }
 
     // 3. Proses Opsi Tambahan (Looping array)
@@ -54,13 +59,18 @@ if (isset($_POST['simpan_produk'])) {
                 if (isset($_FILES['gambar_opsi']['name'][$index]) && $_FILES['gambar_opsi']['name'][$index] != '') {
                     $ext_opsi = pathinfo($_FILES['gambar_opsi']['name'][$index], PATHINFO_EXTENSION);
                     $nama_opsi_bersih = preg_replace('/[^A-Za-z0-9]/', '_', $nama_opsi);
-                    $nama_file_opsi = "opsi_paket" . $id_produk_baru . "_" . $nama_opsi_bersih . "_" . $id_opsi_baru . "." . $ext_opsi;
+                    $nama_file_opsi = "opsi_paket" . $id_produk_baru . "_" . $nama_opsi_bersih . "_" . $id_opsi_baru . "_" . time() . "." . $ext_opsi;
                     $path_db_opsi = "opsi/" . $nama_file_opsi;
                     
-                    move_uploaded_file($_FILES['gambar_opsi']['tmp_name'][$index], "images/" . $path_db_opsi);
+                    // Upload ke Supabase Storage
+                    $url_opsi_storage = upload_ke_supabase_storage($_FILES['gambar_opsi']['tmp_name'][$index], $path_db_opsi, $_FILES['gambar_opsi']['type'][$index] ?? '');
+                    $final_opsi_path = $url_opsi_storage ? $url_opsi_storage : $path_db_opsi;
+
+                    // Cadangan lokal
+                    @move_uploaded_file($_FILES['gambar_opsi']['tmp_name'][$index], "images/" . $path_db_opsi);
                     
                     // Update field gambar di opsi
-                    db_query($koneksi, "UPDATE opsi_produk SET gambar_opsi = '$path_db_opsi' WHERE id_opsi = '$id_opsi_baru'");
+                    db_query($koneksi, "UPDATE opsi_produk SET gambar_opsi = '$final_opsi_path' WHERE id_opsi = '$id_opsi_baru'");
                 }
             }
         }
