@@ -90,7 +90,7 @@ $query_pesanan = db_query($koneksi, "SELECT * FROM pesanan WHERE sudah_dibayar >
                 <a href="admin_home.php" class="menu-item"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
                 <a href="admin_produk.php" class="menu-item"><i class="fa-solid fa-box-open"></i> Produk</a>
                 <a href="admin_datapesanan.php" class="menu-item active"><i class="fa-solid fa-clipboard-list"></i> Data Pesanan</a>
-                <a href="admin_ulasan" class="menu-item"><i class="fa-solid fa-star"></i> ulasan</a>
+                <a href="admin_ulasan.php" class="menu-item"><i class="fa-solid fa-star"></i> ulasan</a>
             </div>
         </div>
 

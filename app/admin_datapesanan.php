@@ -264,7 +264,7 @@ $query_pesanan = db_query($koneksi, "SELECT * FROM pesanan $where_sql ORDER BY i
                             <td>
                                 <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
                                     <?php if(!empty($bukti_tampil)) { ?>
-                                        <button class="btn-aksi btn-lihat" onclick="bukaModalBukti('images/bukti/<?= htmlspecialchars($bukti_tampil); ?>')"><i class="fa-solid fa-image"></i> Bukti</button>
+                                        <button class="btn-aksi btn-lihat" onclick="bukaModalBukti('<?= htmlspecialchars(get_image_url($bukti_tampil)); ?>')"><i class="fa-solid fa-image"></i> Bukti</button>
                                     <?php } else { ?>
                                         <span style="font-size: 0.8rem; color: #888; align-self: center;">Belum ada bukti</span>
                                     <?php } ?>

@@ -16,22 +16,19 @@ if (isset($_POST['btn_upload_dp_cepat'])) {
     $tmp_file = $_FILES['bukti_transfer']['tmp_name'];
     $ext = pathinfo($nama_file, PATHINFO_EXTENSION);
     $nama_file_baru = 'bukti_' . $id_pesanan_post . '_' . time() . '.' . $ext;
+    $path_db = 'bukti/' . $nama_file_baru;
     
-    if (!is_dir('images/bukti')) {
-        mkdir('images/bukti', 0777, true);
-    }
+    // Simpan ke Supabase Storage (atau lokal)
+    $url_storage = simpan_gambar_upload($tmp_file, $path_db, $_FILES['bukti_transfer']['type'] ?? '');
+    $final_path = $url_storage ? $url_storage : $nama_file_baru;
     
-    if (move_uploaded_file($tmp_file, 'images/bukti/' . $nama_file_baru)) {
-        db_query($koneksi, "UPDATE pesanan SET 
-                                no_wa_user = '$no_wa', 
-                                bukti_transfer = '$nama_file_baru', 
-                                status_pembayaran = 'Menunggu Konfirmasi' 
-                                WHERE id_pesanan = '$id_pesanan_post'");
-        echo "<script>alert('Bukti DP berhasil dikirim! Menunggu konfirmasi admin.'); window.location.href='paketku.php';</script>";
-        exit;
-    } else {
-        echo "<script>alert('Gagal mengunggah foto struk.');</script>";
-    }
+    db_query($koneksi, "UPDATE pesanan SET 
+                            no_wa_user = '$no_wa', 
+                            bukti_transfer = '$final_path', 
+                            status_pembayaran = 'Menunggu Konfirmasi' 
+                            WHERE id_pesanan = '$id_pesanan_post'");
+    echo "<script>alert('Bukti DP berhasil dikirim! Menunggu konfirmasi admin.'); window.location.href='paketku.php';</script>";
+    exit;
 }
 
 // === AMBIL ID USER DARI USERNAME ===
@@ -498,9 +495,6 @@ if (!in_array($tab_aktif, ['semua', 'proses', 'selesai'])) {
                 width: 100%; 
                 align-items: stretch; 
                 margin-top: 6px; 
-            }
-        }
-    </style>
                 padding-top: 12px;
                 border-top: 1px dashed #edf2ed;
             }

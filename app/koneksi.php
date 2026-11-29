@@ -225,6 +225,7 @@ function simpan_gambar_upload($tmp_path, $destination_path, $mime_type = '') {
  * - http(s)://... atau //... atau data:... -> dibiarkan apa adanya (mis. Supabase Storage / CDN)
  * - path lokal -> URL ABSOLUT /images/... (file harus ada di public/images atau ter-commit)
  *   mis. 'produk/x.jpg' -> /images/produk/x.jpg ; 'images/produk/x.jpg' -> /images/produk/x.jpg
+ *   Jika nama file diawali dengan 'bukti_' atau 'cicilan_', otomatis diarahkan ke folder bukti/
  */
 function get_image_url($path) {
     $path = trim((string)$path);
@@ -240,6 +241,10 @@ function get_image_url($path) {
     // buang prefiks umum
     if (strpos($p, 'public/') === 0)  { $p = substr($p, 7); }
     if (strpos($p, 'app/images/') === 0) { $p = 'images/' . substr($p, 11); }
+    // Jika hanya berupa nama file bukti/cicilan tanpa prefiks folder
+    if (preg_match('/^(bukti_|cicilan_)/i', $p)) {
+        $p = 'images/bukti/' . $p;
+    }
     // sudah 'images/...' ?
     if (strpos($p, 'images/') === 0) {
         return '/' . $p;

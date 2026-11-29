@@ -26,18 +26,19 @@ if (isset($_POST['btn_upload_bukti'])) {
     $tmp_file = $_FILES['bukti_transfer']['tmp_name'];
     $ext = pathinfo($nama_file, PATHINFO_EXTENSION);
     $nama_file_baru = 'bukti_' . $id_pesanan . '_' . time() . '.' . $ext;
+    $path_db = 'bukti/' . $nama_file_baru;
     
-    if (move_uploaded_file($tmp_file, 'images/bukti/' . $nama_file_baru)) {
-        db_query($koneksi, "UPDATE pesanan SET 
-                                no_wa_user = '$no_wa', 
-                                bukti_transfer = '$nama_file_baru', 
-                                status_pembayaran = 'Menunggu Konfirmasi' 
-                                WHERE id_pesanan = '$id_pesanan'");
-        header("Location: infopembayaran.php?id=" . $id_pesanan);
-        exit;
-    } else {
-        $error_upload = "Gagal mengunggah foto struk.";
-    }
+    // Simpan ke Supabase Storage (atau lokal)
+    $url_storage = simpan_gambar_upload($tmp_file, $path_db, $_FILES['bukti_transfer']['type'] ?? '');
+    $final_path = $url_storage ? $url_storage : $nama_file_baru;
+    
+    db_query($koneksi, "UPDATE pesanan SET 
+                            no_wa_user = '$no_wa', 
+                            bukti_transfer = '$final_path', 
+                            status_pembayaran = 'Menunggu Konfirmasi' 
+                            WHERE id_pesanan = '$id_pesanan'");
+    header("Location: infopembayaran.php?id=" . $id_pesanan);
+    exit;
 }
 
 // Upload Bukti Cicilan
@@ -52,15 +53,16 @@ if (isset($_POST['btn_upload_cicilan'])) {
     $cicilan_ke = $data_cicilan['total_cicilan'] + 1;
     
     $nama_file_baru = 'cicilan_' . $id_pesanan . '_ke' . $cicilan_ke . '_' . time() . '.' . $ext;
+    $path_db = 'bukti/' . $nama_file_baru;
     
-    if (move_uploaded_file($tmp_file, 'images/bukti/' . $nama_file_baru)) {
-        db_query($koneksi, "INSERT INTO riwayat_cicilan (id_pesanan, cicilan_ke, nominal_cicilan, bukti_transfer, status_cicilan) VALUES ('$id_pesanan', '$cicilan_ke', '$nominal_cicilan', '$nama_file_baru', 'Menunggu')");
-        db_query($koneksi, "UPDATE pesanan SET status_pembayaran = 'Menunggu Konfirmasi Cicilan' WHERE id_pesanan = '$id_pesanan'");
-        header("Location: infopembayaran.php?id=$id_pesanan");
-        exit;
-    } else {
-        $error_upload = "Gagal mengunggah foto struk.";
-    }
+    // Simpan ke Supabase Storage (atau lokal)
+    $url_storage = simpan_gambar_upload($tmp_file, $path_db, $_FILES['bukti_transfer']['type'] ?? '');
+    $final_path = $url_storage ? $url_storage : $nama_file_baru;
+    
+    db_query($koneksi, "INSERT INTO riwayat_cicilan (id_pesanan, cicilan_ke, nominal_cicilan, bukti_transfer, status_cicilan) VALUES ('$id_pesanan', '$cicilan_ke', '$nominal_cicilan', '$final_path', 'Menunggu')");
+    db_query($koneksi, "UPDATE pesanan SET status_pembayaran = 'Menunggu Konfirmasi Cicilan' WHERE id_pesanan = '$id_pesanan'");
+    header("Location: infopembayaran.php?id=$id_pesanan");
+    exit;
 }
 
 $query_pesanan = db_query($koneksi, "SELECT p.*, pr.nama_produk, pr.gambar_utama, pr.rating, pr.jumlah_review, pr.deskripsi_singkat, pr.harga_dasar 
