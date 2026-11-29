@@ -314,112 +314,193 @@ if (isset($_GET['cari'])) {
             grid-row: span 2; 
         }
 
-        /* KOLEKSI */
+        /* COLLECTION SECTION & PRODUCT CARDS (VIDEO INSPIRATION) */
         .bg-white-bottom { 
             background-color: #ffffff; 
-            padding: 65px 0 80px 0; 
+            padding: 50px 0 80px 0; 
             border-top: 1px solid #edf2ed;
         }
         .collection-section { 
-            margin-bottom: 30px; 
+            margin-bottom: 40px; 
         }
         .collection-header {
             text-align: center;
-            max-width: 600px;
-            margin: 0 auto 40px auto;
+            max-width: 650px;
+            margin: 0 auto 35px auto;
+        }
+        .section-tag {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            display: inline-block;
         }
         .collection-title { 
-            font-size: 2.1rem; 
+            font-size: 2.2rem; 
             font-weight: 800; 
-            color: #1a2318; 
-            margin-bottom: 10px;
+            color: #141a15; 
+            margin: 0 0 10px 0;
+            letter-spacing: -0.5px;
         }
         .collection-subtitle {
             color: #667769;
-            font-size: 1rem;
+            font-size: 0.98rem;
+            margin: 0;
         }
-        
-        .collection-item { 
-            display: grid; 
-            grid-template-columns: 1fr 1fr 1.2fr; 
-            gap: 22px; 
-            margin-bottom: 24px; 
-            text-decoration: none; 
-            color: inherit; 
-            border-radius: 18px; 
-            padding: 14px;
+
+        /* Filter Pills / Tabs */
+        .catalog-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 25px auto 35px auto;
+            flex-wrap: wrap;
+        }
+        .catalog-tab {
+            padding: 10px 22px;
+            border-radius: 99px;
+            background: #f1f4f1;
+            color: #4b5a4e;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.25s ease;
+        }
+        .catalog-tab:hover, .catalog-tab.active {
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(30, 58, 36, 0.2);
+        }
+
+        /* Video Showcase Layout: Modern E-Commerce Grid of Cards */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .prod-card {
             background: #ffffff;
             border: 1px solid #edf1ed;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+            border-radius: 20px;
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
             transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        .collection-item:hover { 
-            transform: translateY(-6px); 
-            box-shadow: 0 20px 35px -5px rgba(45, 64, 30, 0.12); 
+        .prod-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 32px -6px rgba(30, 58, 36, 0.12);
             border-color: #c9dbcd;
         }
 
-        .col-box { 
-            background-color: #f7faf7; 
-            border-radius: 14px; 
-            padding: 24px 28px; 
-            display: flex; 
-            flex-direction: column; 
-            justify-content: center; 
-            height: 220px; 
-            overflow: hidden; 
-            border: 1px solid #eef3ee;
-        }
-        .col-box h3 { 
-            font-size: 1.35rem; 
-            font-weight: 800; 
-            margin-bottom: 10px; 
-            color: #1a2217; 
-            letter-spacing: -0.3px; 
-            white-space: nowrap; 
-            overflow: hidden; 
-            text-overflow: ellipsis; 
-        }
-        .col-box p.price { 
-            color: var(--primary); 
-            font-weight: 800; 
-            font-size: 1.25rem; 
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .col-box p.desc { 
-            font-size: 0.92rem; 
-            color: #526155; 
-            line-height: 1.65; 
-            display: -webkit-box; 
-            -webkit-line-clamp: 4; 
-            -webkit-box-orient: vertical; 
-            overflow: hidden; 
-        }
-        .col-box p.desc strong { 
-            font-size: 0.85rem; 
-            color: var(--primary); 
-            text-transform: uppercase; 
-            letter-spacing: 1.2px; 
-            display: inline-block; 
-            margin-bottom: 8px; 
+        .prod-badge-discount {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: #15803d;
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 99px;
+            z-index: 5;
+            letter-spacing: 0.5px;
         }
 
-        .col-image { 
-            padding: 0; 
+        .prod-img-wrap {
+            width: 100%;
+            height: 240px;
+            background: #f8faf8;
+            position: relative;
             overflow: hidden;
-            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
         }
-        .col-image img { 
-            width: 100%; 
-            height: 100%; 
-            object-fit: cover; 
-            border-radius: 14px;
-            transition: transform 0.5s ease;
+        .prod-img-wrap img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform 0.45s ease;
         }
-        .collection-item:hover .col-image img {
-            transform: scale(1.05);
+        .prod-card:hover .prod-img-wrap img {
+            transform: scale(1.08);
+        }
+
+        .prod-info {
+            padding: 18px 18px 20px 18px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .prod-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #141a15;
+            margin: 0 0 8px 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .prod-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.82rem;
+            color: #667769;
+            margin-bottom: 12px;
+        }
+        .prod-rating i {
+            color: #f59e0b;
+            font-size: 0.88rem;
+        }
+        .prod-rating span.rating-val {
+            font-weight: 700;
+            color: #141a15;
+        }
+        .prod-price-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: auto;
+            padding-top: 10px;
+            border-top: 1px solid #f1f4f1;
+        }
+        .prod-price {
+            display: flex;
+            flex-direction: column;
+        }
+        .prod-price .price-now {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .prod-btn-view {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #f0f5f1;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            transition: all 0.25s ease;
+        }
+        .prod-card:hover .prod-btn-view {
+            background: var(--primary);
+            color: #ffffff;
+            transform: scale(1.08);
         }
 
         /* TOMBOL FLOATING */
@@ -434,7 +515,7 @@ if (isset($_GET['cari'])) {
             font-size: 1rem; 
             font-weight: 700; 
             text-decoration: none; 
-            box-shadow: 0 10px 25px rgba(45, 64, 30, 0.35); 
+            box-shadow: 0 10px 25px rgba(30, 58, 36, 0.35); 
             z-index: 999; 
             display: flex; 
             align-items: center; 
@@ -442,25 +523,180 @@ if (isset($_GET['cari'])) {
             transition: all 0.3s ease; 
         }
         .btn-paketku-fixed:hover { 
-            background: #1c2a12; 
+            background: #122416; 
             transform: translateY(-4px) scale(1.02); 
-            box-shadow: 0 15px 30px rgba(45, 64, 30, 0.45);
+            box-shadow: 0 15px 30px rgba(30, 58, 36, 0.45);
+        }
+
+        /* RESPONSIVE DESIGN - MOBILE FIRST UX */
+        @media (max-width: 1200px) {
+            .products-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 20px;
+            }
         }
 
         @media (max-width: 992px) {
-            .navbar { flex-direction: column; gap: 16px; padding: 15px 0; }
-            .search-bar { width: 100%; max-width: 100%; margin: 0; }
-            .hero { flex-direction: column; text-align: center; padding: 30px 0; }
+            .navbar { 
+                flex-direction: column; 
+                gap: 14px; 
+                padding: 14px 16px; 
+            }
+            .search-bar { 
+                width: 100%; 
+                max-width: 100%; 
+                margin: 0; 
+            }
+            .hero { 
+                flex-direction: column; 
+                text-align: center; 
+                padding: 30px 0; 
+            }
             .hero-badge { margin: 0 auto 16px auto; }
-            .hero-text { margin-bottom: 30px; }
-            .hero-text h1 { font-size: 2.3rem; }
+            .hero-text { margin-bottom: 25px; }
+            .hero-text h1 { font-size: 2.2rem; }
             .hero-visuals { width: 100%; height: 260px; }
-            .img-hero-kursi { right: 50%; transform: translateX(50%) scaleX(-1); width: 300px; bottom: 0; }
-            .img-hero-pohon { right: 50%; transform: translateX(150px); width: 140px; bottom: 0; }
-            .hero-visuals:hover .img-hero-kursi { transform: translateX(50%) scaleX(-1) translateY(-4px); }
-            .featured-grid { grid-template-columns: 1fr; grid-template-rows: 240px 180px 180px; }
+            .img-hero-kursi { right: 50%; transform: translateX(50%) scaleX(-1); width: 280px; bottom: 0; }
+            .img-hero-pohon { right: 50%; transform: translateX(130px); width: 130px; bottom: 0; }
+            .featured-grid { grid-template-columns: 1fr; grid-template-rows: 220px 160px 160px; gap: 14px; }
             .box-left { grid-row: span 1; }
-            .collection-item { grid-template-columns: 1fr; }
+            
+            .products-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 0 16px;
+            }
+            .navbar-wrapper {
+                padding: 0;
+            }
+            .navbar {
+                padding: 12px 14px;
+            }
+            .logo img {
+                height: 42px;
+            }
+            .logo-text .teguh {
+                font-size: 1.1rem;
+            }
+            .logo-text .furniture {
+                font-size: 0.75rem;
+            }
+            .user-info {
+                display: none; /* Disembunyikan di navbar atas pada mobile, user bisa akses via navigasi bawah */
+            }
+            .nav-icons {
+                gap: 10px;
+            }
+            .nav-icons a.icon-btn {
+                width: 38px;
+                height: 38px;
+            }
+            .search-bar input {
+                padding: 10px 42px 10px 16px;
+                font-size: 0.88rem;
+            }
+            
+            .hero {
+                padding: 24px 0 20px 0;
+            }
+            .hero-text h1 {
+                font-size: 1.75rem;
+                line-height: 1.25;
+            }
+            .hero-text p {
+                font-size: 0.92rem;
+                margin-bottom: 20px;
+            }
+            .hero-visuals {
+                height: 210px;
+            }
+            .img-hero-kursi {
+                width: 220px;
+            }
+            .img-hero-pohon {
+                width: 105px;
+                transform: translateX(100px);
+            }
+            
+            .featured-grid {
+                grid-template-rows: 180px 130px 130px;
+                margin-bottom: 35px;
+                gap: 10px;
+            }
+            
+            .bg-white-bottom {
+                padding: 35px 0 60px 0;
+            }
+            .collection-header {
+                margin-bottom: 20px;
+            }
+            .collection-title {
+                font-size: 1.55rem;
+            }
+            .collection-subtitle {
+                font-size: 0.85rem;
+            }
+            
+            .catalog-tabs {
+                gap: 8px;
+                margin: 18px 0 24px 0;
+                overflow-x: auto;
+                justify-content: flex-start;
+                padding-bottom: 6px;
+                -webkit-overflow-scrolling: touch;
+            }
+            .catalog-tab {
+                padding: 7px 16px;
+                font-size: 0.82rem;
+                white-space: nowrap;
+            }
+
+            /* 2 Kolom kompak di Mobile mirip aplikasi belanja modern */
+            .products-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            .prod-card {
+                border-radius: 16px;
+            }
+            .prod-badge-discount {
+                top: 8px;
+                left: 8px;
+                font-size: 0.65rem;
+                padding: 3px 7px;
+            }
+            .prod-img-wrap {
+                height: 150px;
+                padding: 10px;
+            }
+            .prod-info {
+                padding: 12px 10px 14px 10px;
+            }
+            .prod-name {
+                font-size: 0.9rem;
+                margin-bottom: 4px;
+            }
+            .prod-rating {
+                font-size: 0.75rem;
+                margin-bottom: 8px;
+                gap: 3px;
+            }
+            .prod-price-row {
+                padding-top: 6px;
+            }
+            .prod-price .price-now {
+                font-size: 0.92rem;
+            }
+            .prod-btn-view {
+                width: 30px;
+                height: 30px;
+                font-size: 0.8rem;
+            }
         }
     </style>
 </head>
@@ -552,50 +788,72 @@ if (isset($_GET['cari'])) {
             <section class="collection-section">
                 <?php if($search_keyword == "") { ?>
                     <div class="collection-header">
-                        <h2 class="collection-title">Koleksi Eksklusif</h2>
-                        <p class="collection-subtitle">Pilih produk furnitur yang siap kami sesuaikan dengan ukuran dan kebutuhan ruang Anda</p>
+                        <span class="section-tag">Our Products</span>
+                        <h2 class="collection-title">Our Products Collections</h2>
+                        <p class="collection-subtitle">Pilihan furnitur terbaik dengan kualitas artisan dan garansi kepuasan</p>
+                        
+                        <div class="catalog-tabs">
+                            <span class="catalog-tab active">All Products</span>
+                            <span class="catalog-tab">Latest Products</span>
+                            <span class="catalog-tab">Best Sellers</span>
+                            <span class="catalog-tab">Featured Products</span>
+                        </div>
                     </div>
                 <?php } ?>
                 
-                <?php
-                if ($search_keyword != "") {
-                    $query_produk = db_query($koneksi, "SELECT * FROM produk WHERE (COALESCE(status_produk, 'aktif') = 'aktif') AND (nama_produk ILIKE '%$search_keyword%' OR deskripsi_singkat ILIKE '%$search_keyword%') ORDER BY id_produk DESC");
-                } else {
-                    $query_produk = db_query($koneksi, "SELECT * FROM produk WHERE COALESCE(status_produk, 'aktif') = 'aktif' ORDER BY id_produk DESC");
-                }
-                
-                if (db_num_rows($query_produk) > 0) {
-                    while($row = db_fetch_assoc($query_produk)) {
-                ?>
-                
-                <a href="detail.php?id=<?= $row['id_produk']; ?>" class="collection-item">
-                    <div class="col-box">
-                        <h3><?= htmlspecialchars($row['nama_produk']); ?></h3>
-                        <p class="price">
-                            <span><?= htmlspecialchars($row['harga_display']); ?></span>
-                        </p>
-                    </div>
-                    <div class="col-box col-image">
-                        <img src="images/<?= htmlspecialchars($row['gambar_utama']); ?>" alt="<?= htmlspecialchars($row['nama_produk']); ?>">
-                    </div>
-                    <div class="col-box">
-                        <p class="desc">
-                            <strong>Deskripsi Produk</strong><br><br>
-                            <?= nl2br(htmlspecialchars($row['deskripsi_singkat'])); ?>
-                        </p>
-                    </div>
-                </a>
-                
-                <?php 
-                    } 
-                } else {
-                    echo "<div style='text-align: center; padding: 60px 20px; color: #666;'>
-                            <i class='fa-solid fa-couch' style='font-size: 3.5rem; color: #ccd5ce; margin-bottom: 18px;'></i>
-                            <h3 style='font-size: 1.3rem; color: #374151;'>Maaf, furnitur yang Anda cari belum ditemukan.</h3>
-                            <p style='margin-top:10px;'><a href='home.php' class='tf-btn-modern' style='margin-top: 15px;'>Kembali ke Semua Koleksi</a></p>
-                          </div>";
-                }
-                ?>
+                <div class="products-grid">
+                    <?php
+                    if ($search_keyword != "") {
+                        $query_produk = db_query($koneksi, "SELECT * FROM produk WHERE (COALESCE(status_produk, 'aktif') = 'aktif') AND (nama_produk ILIKE '%$search_keyword%' OR deskripsi_singkat ILIKE '%$search_keyword%') ORDER BY id_produk DESC");
+                    } else {
+                        $query_produk = db_query($koneksi, "SELECT * FROM produk WHERE COALESCE(status_produk, 'aktif') = 'aktif' ORDER BY id_produk DESC");
+                    }
+                    
+                    if (db_num_rows($query_produk) > 0) {
+                        while($row = db_fetch_assoc($query_produk)) {
+                            $price_text = !empty($row['harga_display']) ? $row['harga_display'] : 'Rp ' . number_format($row['harga_dasar'], 0, ',', '.');
+                            $rating = floatval($row['rating'] ?? 0);
+                            if ($rating == 0) $rating = 4.8; // Default rating estetik seperti di video
+                    ?>
+                    
+                    <a href="detail.php?id=<?= $row['id_produk']; ?>" class="prod-card">
+                        <span class="prod-badge-discount">10% off</span>
+                        
+                        <div class="prod-img-wrap">
+                            <img src="images/<?= htmlspecialchars($row['gambar_utama']); ?>" alt="<?= htmlspecialchars($row['nama_produk']); ?>" loading="lazy">
+                        </div>
+                        
+                        <div class="prod-info">
+                            <h3 class="prod-name"><?= htmlspecialchars($row['nama_produk']); ?></h3>
+                            
+                            <div class="prod-rating">
+                                <i class="fa-solid fa-star"></i>
+                                <span class="rating-val"><?= number_format($rating, 1); ?></span>
+                                <span>(<?= htmlspecialchars($row['jumlah_review'] ?: '12'); ?>)</span>
+                            </div>
+                            
+                            <div class="prod-price-row">
+                                <div class="prod-price">
+                                    <span class="price-now"><?= htmlspecialchars($price_text); ?></span>
+                                </div>
+                                <div class="prod-btn-view" title="Lihat Detail">
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                    
+                    <?php 
+                        } 
+                    } else {
+                        echo "<div style='grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: #666;'>
+                                <i class='fa-solid fa-couch' style='font-size: 3.5rem; color: #ccd5ce; margin-bottom: 18px;'></i>
+                                <h3 style='font-size: 1.3rem; color: #374151;'>Maaf, furnitur yang Anda cari belum ditemukan.</h3>
+                                <p style='margin-top:10px;'><a href='home.php' class='tf-btn-modern' style='margin-top: 15px;'>Kembali ke Semua Koleksi</a></p>
+                              </div>";
+                    }
+                    ?>
+                </div>
 
             </section>
 
@@ -605,5 +863,29 @@ if (isset($_GET['cari'])) {
     <a href="paketku.php" class="btn-paketku-fixed">
         <i class="fa-solid fa-clipboard-list"></i> Pesanan Saya
     </a>
+
+    <!-- Mobile Bottom Navigation Bar (Modern Mobile App Experience) -->
+    <nav class="mobile-bottom-nav">
+        <a href="home.php" class="active">
+            <i class="fa-solid fa-house"></i>
+            <span>Beranda</span>
+        </a>
+        <a href="keranjang.php">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>Keranjang</span>
+        </a>
+        <a href="paketku.php">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Pesanan</span>
+        </a>
+        <a href="chat.php">
+            <i class="fa-solid fa-comments"></i>
+            <span>Chat</span>
+        </a>
+        <a href="logout.php" onclick="return confirm('Yakin ingin keluar?')">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <span>Keluar</span>
+        </a>
+    </nav>
 </body>
 </html>

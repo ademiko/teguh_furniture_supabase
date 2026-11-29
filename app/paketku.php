@@ -465,12 +465,12 @@ if (!in_array($tab_aktif, ['semua', 'proses', 'selesai'])) {
         @media (max-width: 768px) {
             .navbar { flex-wrap: wrap; gap: 12px; }
             .search-bar { order: 3; max-width: 100%; margin: 6px 0 0 0; width: 100%; flex: 1 1 100%; }
-            .user-info { margin-left: auto; border-left: none; padding-left: 0; }
+            .user-info { display: none; }
             .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
-            .page-title { font-size: 1.5rem; }
+            .page-title { font-size: 1.4rem; }
             
             .order-tabs { padding: 6px; gap: 6px; }
-            .order-tab-btn { padding: 10px 14px; font-size: 0.88rem; }
+            .order-tab-btn { padding: 9px 12px; font-size: 0.82rem; }
 
             .pesanan-card { 
                 flex-direction: column; 
@@ -498,6 +498,9 @@ if (!in_array($tab_aktif, ['semua', 'proses', 'selesai'])) {
                 width: 100%; 
                 align-items: stretch; 
                 margin-top: 6px; 
+            }
+        }
+    </style>
                 padding-top: 12px;
                 border-top: 1px dashed #edf2ed;
             }
@@ -725,5 +728,29 @@ if (!in_array($tab_aktif, ['semua', 'proses', 'selesai'])) {
             </div>
         <?php } ?>
     </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav">
+        <a href="home.php">
+            <i class="fa-solid fa-house"></i>
+            <span>Beranda</span>
+        </a>
+        <a href="keranjang.php">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>Keranjang</span>
+        </a>
+        <a href="paketku.php" class="active">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Pesanan</span>
+        </a>
+        <a href="chat.php">
+            <i class="fa-solid fa-comments"></i>
+            <span>Chat</span>
+        </a>
+        <a href="logout.php" onclick="return confirm('Yakin ingin keluar?')">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <span>Keluar</span>
+        </a>
+    </nav>
 </body>
 </html>

@@ -488,14 +488,25 @@ if(!$produk) {
         .res-val { font-weight: 700; color: var(--primary); }
 
         @media (max-width: 900px) {
-            .product-top-section { flex-direction: column; }
+            .navbar { flex-direction: column; gap: 14px; padding: 14px 16px; }
+            .search-bar { width: 100%; max-width: 100%; margin: 0; }
+            .product-top-section { flex-direction: column; gap: 24px; padding: 16px; }
             .product-gallery { width: 100%; }
-            .main-img-box { height: 320px; }
-            .product-info { padding: 28px 24px; width: 100%; }
-            .product-info h1 { font-size: 1.9rem; }
-            .price { font-size: 2.1rem; }
-            .action-buttons { justify-content: stretch; }
-            .btn-calc, .btn-book { width: 100%; justify-content: center; }
+            .main-img-box { height: 280px; }
+            .product-info { padding: 16px 8px; width: 100%; }
+            .product-info h1 { font-size: 1.6rem; }
+            .price { font-size: 1.8rem; }
+            .action-buttons { flex-direction: column; gap: 12px; }
+            .btn-calc, .btn-book, .btn-cart { width: 100%; justify-content: center; }
+            .options-container { grid-template-columns: repeat(2, 1fr); }
+            .user-info { display: none; }
+        }
+
+        @media (max-width: 500px) {
+            .container { padding: 0 14px; }
+            .main-img-box { height: 230px; }
+            .options-container { grid-template-columns: 1fr; }
+            .modal-content { padding: 24px 18px; width: 95%; }
         }
     </style>
 </head>
@@ -790,5 +801,29 @@ if(!$produk) {
             cb.addEventListener('change', hitungTotal);
         });
     </script>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav">
+        <a href="home.php">
+            <i class="fa-solid fa-house"></i>
+            <span>Beranda</span>
+        </a>
+        <a href="keranjang.php">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>Keranjang</span>
+        </a>
+        <a href="paketku.php">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Pesanan</span>
+        </a>
+        <a href="chat.php">
+            <i class="fa-solid fa-comments"></i>
+            <span>Chat</span>
+        </a>
+        <a href="logout.php" onclick="return confirm('Yakin ingin keluar?')">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <span>Keluar</span>
+        </a>
+    </nav>
 </body>
 </html>

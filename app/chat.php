@@ -174,8 +174,16 @@ if (!isset($_SESSION['login']) || $_SESSION['role'] !== 'user') {
         }
 
         @media (max-width: 768px) {
-            .chat-container { margin: 10px; border-radius: 14px; }
-            .message { max-width: 85%; }
+            .navbar { padding: 12px 16px; }
+            .user-info { display: none; }
+            .chat-container { margin: 10px 10px 75px 10px; border-radius: 16px; }
+            .chat-header { padding: 14px 18px; }
+            .chat-header i { font-size: 1.5rem; }
+            .chat-header-text h2 { font-size: 1.1rem; }
+            .message { max-width: 88%; font-size: 0.9rem; padding: 10px 14px; }
+            .chat-input-area { padding: 12px 14px; }
+            .chat-input-area input { padding: 10px 14px; font-size: 0.9rem; }
+            .btn-send { width: 42px; height: 42px; font-size: 1rem; }
         }
     </style>
 </head>
@@ -281,5 +289,29 @@ if (!isset($_SESSION['login']) || $_SESSION['role'] !== 'user') {
             }
         }
     </script>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav">
+        <a href="home.php">
+            <i class="fa-solid fa-house"></i>
+            <span>Beranda</span>
+        </a>
+        <a href="keranjang.php">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>Keranjang</span>
+        </a>
+        <a href="paketku.php">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Pesanan</span>
+        </a>
+        <a href="chat.php" class="active">
+            <i class="fa-solid fa-comments"></i>
+            <span>Chat</span>
+        </a>
+        <a href="logout.php" onclick="return confirm('Yakin ingin keluar?')">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <span>Keluar</span>
+        </a>
+    </nav>
 </body>
 </html>
