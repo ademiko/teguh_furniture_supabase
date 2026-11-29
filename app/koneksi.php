@@ -243,7 +243,8 @@ function get_image_url($path) {
     if (strpos($p, 'app/images/') === 0) { $p = 'images/' . substr($p, 11); }
     // Jika hanya berupa nama file bukti/cicilan tanpa prefiks folder
     if (preg_match('/^(bukti_|cicilan_)/i', $p)) {
-        $p = 'images/bukti/' . $p;
+        // Pada Vercel / server hosting tanpa file lokal, langsung arahkan ke Supabase Storage
+        return rtrim(SUPABASE_STORAGE_URL, '/') . '/storage/v1/object/public/' . SUPABASE_STORAGE_BUCKET . '/bukti/' . basename($p);
     }
     // sudah 'images/...' ?
     if (strpos($p, 'images/') === 0) {

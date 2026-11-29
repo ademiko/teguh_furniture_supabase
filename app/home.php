@@ -21,7 +21,22 @@ if (!in_array($tab, $valid_tabs)) {
     $tab = 'all';
 }
 
-// 🔽 AMBIL PENGATURAN BANNER DARI DATABASE 🔽
+// 🔽 AMBIL PENGATURAN HERO & BANNER DARI DATABASE 🔽
+$hero_data = [
+    'badge_text' => 'Sentuhan Kayu Alami Berkualitas',
+    'judul_baris1' => 'Hadirkan Kenyamanan &',
+    'judul_baris2' => 'Elegan di Rumah Anda',
+    'deskripsi' => 'Koleksi furnitur kayu pilihan dengan desain modern, presisi artisan, dan pilihan opsi finishing khusus yang mempercantik interior ruangan Anda.',
+    'gambar_utama' => 'images/kursi.png'
+];
+$res_hero = db_query($koneksi, "SELECT * FROM pengaturan_hero WHERE id = 1 LIMIT 1");
+if ($res_hero && db_num_rows($res_hero) > 0) {
+    $row_hero = db_fetch_assoc($res_hero);
+    if (!empty($row_hero)) {
+        $hero_data = array_merge($hero_data, $row_hero);
+    }
+}
+
 $banner_list = [
     'kiri' => ['gambar' => 'images/furniturkiri.png', 'judul' => 'Koleksi Pilihan', 'link_url' => '#koleksi'],
     'kanan_atas' => ['gambar' => 'images/kananatas.png', 'judul' => 'Furniture Minimalis', 'link_url' => '#koleksi'],
@@ -787,17 +802,17 @@ if ($res_b) {
         <section class="hero animate-enter">
             <div class="hero-text">
                 <div class="hero-badge">
-                    <i class="fa-solid fa-gem"></i> Sentuhan Kayu Alami Berkualitas
+                    <i class="fa-solid fa-gem"></i> <?= htmlspecialchars($hero_data['badge_text']); ?>
                 </div>
-                <h1>Hadirkan Kenyamanan &<br><span>Elegan di Rumah Anda</span></h1>
-                <p>Koleksi furnitur kayu pilihan dengan desain modern, presisi artisan, dan pilihan opsi finishing khusus yang mempercantik interior ruangan Anda.</p>
+                <h1><?= htmlspecialchars($hero_data['judul_baris1']); ?><br><span><?= htmlspecialchars($hero_data['judul_baris2']); ?></span></h1>
+                <p><?= htmlspecialchars($hero_data['deskripsi']); ?></p>
                 <a href="#koleksi" class="tf-btn-modern">
                     <span>Lihat Semua Koleksi</span>
                     <i class="fa-solid fa-arrow-down"></i>
                 </a>
             </div>
             <div class="hero-visuals animate-scale-in">
-                <img src="images/kursi.png" alt="Kursi Modern" class="img-hero-kursi">
+                <img src="<?= htmlspecialchars(get_image_url($hero_data['gambar_utama'])); ?>" alt="Hero Furnitur" class="img-hero-kursi">
                 <img src="images/pohon.png" alt="Tanaman Hias" class="img-hero-pohon">
             </div>
         </section>

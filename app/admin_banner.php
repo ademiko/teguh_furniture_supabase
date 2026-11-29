@@ -8,7 +8,7 @@ if (!isset($_SESSION['login']) || $_SESSION['role'] !== 'admin') {
     exit;
 }
 
-// Pastikan tabel banner tersedia
+// Pastikan tabel banner dan hero tersedia
 $koneksi->exec("
     CREATE TABLE IF NOT EXISTS public.pengaturan_banner (
         id SERIAL PRIMARY KEY,
@@ -18,21 +18,74 @@ $koneksi->exec("
         gambar VARCHAR(255) NOT NULL,
         link_url VARCHAR(255) DEFAULT '',
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    )
-");
-$koneksi->exec("
+    );
     INSERT INTO public.pengaturan_banner (posisi, judul, subjudul, gambar, link_url)
     VALUES 
         ('kiri', 'Koleksi Pilihan', 'Furnitur Kayu Pilihan', 'images/furniturkiri.png', '#koleksi'),
         ('kanan_atas', 'Furniture Minimalis', 'Desain Estetik Modern', 'images/kananatas.png', '#koleksi'),
         ('kanan_bawah', 'Dekorasi Estetik', 'Kualitas Terbaik', 'images/kananbawah.png', '#koleksi')
-    ON CONFLICT (posisi) DO NOTHING
+    ON CONFLICT (posisi) DO NOTHING;
+
+    CREATE TABLE IF NOT EXISTS public.pengaturan_hero (
+        id SERIAL PRIMARY KEY,
+        badge_text VARCHAR(255) DEFAULT 'Sentuhan Kayu Alami Berkualitas',
+        judul_baris1 VARCHAR(255) DEFAULT 'Hadirkan Kenyamanan &',
+        judul_baris2 VARCHAR(255) DEFAULT 'Elegan di Rumah Anda',
+        deskripsi TEXT DEFAULT 'Koleksi furnitur kayu pilihan dengan desain modern, presisi artisan, dan pilihan opsi finishing khusus yang mempercantik interior ruangan Anda.',
+        gambar_utama VARCHAR(255) DEFAULT 'images/kursi.png',
+        gambar_pendukung VARCHAR(255) DEFAULT 'images/pohon.png',
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+    INSERT INTO public.pengaturan_hero (id, badge_text, judul_baris1, judul_baris2, deskripsi, gambar_utama, gambar_pendukung)
+    VALUES (1, 'Sentuhan Kayu Alami Berkualitas', 'Hadirkan Kenyamanan &', 'Elegan di Rumah Anda', 'Koleksi furnitur kayu pilihan dengan desain modern, presisi artisan, dan pilihan opsi finishing khusus yang mempercantik interior ruangan Anda.', 'images/kursi.png', 'images/pohon.png')
+    ON CONFLICT (id) DO NOTHING;
 ");
 
 $pesan_sukses = "";
 $pesan_error = "";
 
-// PROSES UPDATE BANNER
+// PROSES UPDATE HERO BANNER (BAGIAN ATAS)
+if (isset($_POST['simpan_hero'])) {
+    $badge_text = trim($_POST['badge_text'] ?? '');
+    $judul_baris1 = trim($_POST['judul_baris1'] ?? '');
+    $judul_baris2 = trim($_POST['judul_baris2'] ?? '');
+    $deskripsi = trim($_POST['deskripsi'] ?? '');
+
+    $gambar_hero_sql = "";
+    if (isset($_FILES['gambar_hero']) && !empty($_FILES['gambar_hero']['name'])) {
+        $file = $_FILES['gambar_hero'];
+        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        $allowed = ['jpg', 'jpeg', 'png', 'webp', 'svg'];
+        if (in_array($ext, $allowed)) {
+            $nama_file = "hero_kursi_" . time() . "." . $ext;
+            $dest_path = "banner/" . $nama_file;
+            $uploaded = simpan_gambar_upload($file['tmp_name'], $dest_path, $file['type'] ?? '');
+            if ($uploaded) {
+                $gambar_hero_sql = ", gambar_utama = '" . db_escape($koneksi, $uploaded) . "'";
+            } else {
+                $pesan_error = "Gagal mengunggah foto produk hero.";
+            }
+        } else {
+            $pesan_error = "Format file foto hero tidak didukung (gunakan JPG, PNG, WebP).";
+        }
+    }
+
+    if (empty($pesan_error)) {
+        $b_esc = db_escape($koneksi, $badge_text);
+        $j1_esc = db_escape($koneksi, $judul_baris1);
+        $j2_esc = db_escape($koneksi, $judul_baris2);
+        $d_esc = db_escape($koneksi, $deskripsi);
+        
+        $sql_hero = "UPDATE pengaturan_hero SET badge_text='$b_esc', judul_baris1='$j1_esc', judul_baris2='$j2_esc', deskripsi='$d_esc' $gambar_hero_sql, updated_at=NOW() WHERE id=1";
+        if (db_query($koneksi, $sql_hero)) {
+            $pesan_sukses = "Banner Hero Utama (paling atas) berhasil diperbarui!";
+        } else {
+            $pesan_error = "Gagal memperbarui data Banner Hero.";
+        }
+    }
+}
+
+// PROSES UPDATE BANNER GRID (FEATURED GRID)
 if (isset($_POST['simpan_banner'])) {
     $posisi = $_POST['posisi'];
     $judul = trim($_POST['judul'] ?? '');
@@ -40,7 +93,6 @@ if (isset($_POST['simpan_banner'])) {
     $link_url = trim($_POST['link_url'] ?? '#koleksi');
 
     if (in_array($posisi, ['kiri', 'kanan_atas', 'kanan_bawah'])) {
-        // Cek apakah ada file upload baru
         $update_gambar = false;
         $gambar_db = '';
 
@@ -79,7 +131,7 @@ if (isset($_POST['simpan_banner'])) {
 
             $res = db_query($koneksi, $sql);
             if ($res) {
-                $pesan_sukses = "Banner (" . ucwords(str_replace('_', ' ', $posisi)) . ") berhasil diperbarui!";
+                $pesan_sukses = "Banner Grid (" . ucwords(str_replace('_', ' ', $posisi)) . ") berhasil diperbarui!";
             } else {
                 $pesan_error = "Gagal memperbarui data banner di database.";
             }
@@ -87,12 +139,22 @@ if (isset($_POST['simpan_banner'])) {
     }
 }
 
-// AMBIL DATA BANNER TERKINI
+// AMBIL DATA HERO
+$q_hero = db_query($koneksi, "SELECT * FROM pengaturan_hero WHERE id=1 LIMIT 1");
+$hero_data = db_fetch_assoc($q_hero) ?: [
+    'badge_text' => 'Sentuhan Kayu Alami Berkualitas',
+    'judul_baris1' => 'Hadirkan Kenyamanan &',
+    'judul_baris2' => 'Elegan di Rumah Anda',
+    'deskripsi' => 'Koleksi furnitur kayu pilihan dengan desain modern, presisi artisan, dan pilihan opsi finishing khusus yang mempercantik interior ruangan Anda.',
+    'gambar_utama' => 'images/kursi.png'
+];
+
+// AMBIL DATA BANNER GRID TERKINI
 $banner_data = [];
 $res_banner = db_query($koneksi, "SELECT * FROM pengaturan_banner ORDER BY id ASC");
 if ($res_banner) {
     while ($row = db_fetch_assoc($res_banner)) {
-        $banner_data[$row['posisi']] = $row;
+        $banner_data[trim($row['posisi'])] = $row;
     }
 }
 ?>
@@ -183,6 +245,29 @@ if ($res_banner) {
         }
         .alert-success { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
         .alert-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
+        .section-box {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            padding: 24px;
+            margin-bottom: 35px;
+        }
+        .section-box-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-box-desc {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
 
         /* Grid Banner Cards */
         .banner-grid {
@@ -305,6 +390,16 @@ if ($res_banner) {
         .btn-preview-link:hover {
             text-decoration: underline;
         }
+
+        .hero-edit-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+        @media(max-width: 850px) {
+            .hero-edit-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
@@ -338,8 +433,8 @@ if ($res_banner) {
 
         <div class="page-header">
             <div>
-                <h2><i class="fa-solid fa-images" style="color: #4b5e2d;"></i> Manajemen Banner Beranda (Featured Grid)</h2>
-                <p>Admin dapat bebas mengubah foto poster banner, judul, dan link target untuk 3 posisi banner beranda.</p>
+                <h2><i class="fa-solid fa-images" style="color: #4b5e2d;"></i> Manajemen Banner & Tampilan Beranda</h2>
+                <p>Admin dapat bebas mengubah foto banner hero utama (paling atas) serta 3 poster grid di beranda toko.</p>
             </div>
         </div>
 
@@ -357,152 +452,193 @@ if ($res_banner) {
             </div>
         <?php } ?>
 
-        <div class="banner-grid">
-
-            <!-- 1. BANNER KIRI BESAR -->
-            <?php 
-                $b_kiri = $banner_data['kiri'] ?? [
-                    'posisi' => 'kiri',
-                    'judul' => 'Koleksi Pilihan',
-                    'subjudul' => 'Furnitur Kayu Pilihan',
-                    'gambar' => 'images/furniturkiri.png',
-                    'link_url' => '#koleksi'
-                ];
-            ?>
-            <div class="banner-card">
-                <div class="banner-card-header">
-                    <span style="font-weight:700; color:#1e293b;"><i class="fa-solid fa-image"></i> Banner Kiri (Utama)</span>
-                    <span class="banner-badge kiri">Posisi Kiri Besar</span>
-                </div>
-                <div class="banner-img-preview">
-                    <img src="<?= htmlspecialchars(get_image_url($b_kiri['gambar'])); ?>" alt="Banner Kiri">
-                </div>
-                <form action="admin_banner.php" method="POST" enctype="multipart/form-data" class="banner-card-body">
-                    <input type="hidden" name="posisi" value="kiri">
-                    
-                    <div class="form-group">
-                        <label>Ganti Gambar Banner:</label>
-                        <input type="file" name="gambar_banner" class="form-control" accept="image/*">
-                        <small style="color:#64748b; font-size:0.75rem;">Disarankan rasio tinggi (mis. 600x800px)</small>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Judul / Alt Teks:</label>
-                        <input type="text" name="judul" class="form-control" value="<?= htmlspecialchars($b_kiri['judul']); ?>" placeholder="Contoh: Koleksi Pilihan">
-                    </div>
-
-                    <div class="form-group">
-                        <label>Subjudul / Keterangan Singkat:</label>
-                        <input type="text" name="subjudul" class="form-control" value="<?= htmlspecialchars($b_kiri['subjudul'] ?? ''); ?>" placeholder="Contoh: Diskon Furnitur Kayu">
-                    </div>
-
-                    <div class="form-group">
-                        <label>Link Target (URL):</label>
-                        <input type="text" name="link_url" class="form-control" value="<?= htmlspecialchars($b_kiri['link_url'] ?? '#koleksi'); ?>" placeholder="Contoh: #koleksi atau detail.php?id=1">
-                    </div>
-
-                    <button type="submit" name="simpan_banner" class="btn-save">
-                        <i class="fa-solid fa-floppy-disk"></i> Simpan Banner Kiri
-                    </button>
-                </form>
+        <!-- BAGIAN 1: BANNER HERO UTAMA (PALING ATAS) -->
+        <div class="section-box">
+            <div class="section-box-title">
+                <i class="fa-solid fa-panorama" style="color:#4b5e2d;"></i> 1. Banner Hero Utama (Paling Atas Beranda)
+            </div>
+            <div class="section-box-desc">
+                Banner besar paling atas yang pertama kali dilihat pengunjung saat membuka website.
             </div>
 
-            <!-- 2. BANNER KANAN ATAS -->
-            <?php 
-                $b_kanan_atas = $banner_data['kanan_atas'] ?? [
-                    'posisi' => 'kanan_atas',
-                    'judul' => 'Furniture Minimalis',
-                    'subjudul' => 'Desain Estetik Modern',
-                    'gambar' => 'images/kananatas.png',
-                    'link_url' => '#koleksi'
-                ];
-            ?>
-            <div class="banner-card">
-                <div class="banner-card-header">
-                    <span style="font-weight:700; color:#1e293b;"><i class="fa-solid fa-image"></i> Banner Kanan Atas</span>
-                    <span class="banner-badge atas">Kanan Atas</span>
+            <form action="admin_banner.php" method="POST" enctype="multipart/form-data" class="hero-edit-grid">
+                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:16px; text-align:center;">
+                    <div style="height:220px; display:flex; align-items:center; justify-content:center; background:#fff; border-radius:8px; overflow:hidden; margin-bottom:12px;">
+                        <img src="<?= htmlspecialchars(get_image_url($hero_data['gambar_utama'])); ?>" alt="Hero Preview" style="max-width:100%; max-height:100%; object-fit:contain;">
+                    </div>
+                    <label style="font-weight:700; font-size:0.85rem; color:#475569; display:block; margin-bottom:6px;">Ganti Foto Produk Hero:</label>
+                    <input type="file" name="gambar_hero" class="form-control" accept="image/*">
+                    <small style="color:#64748b; font-size:0.75rem; display:block; margin-top:4px;">Gunakan gambar transparan (PNG) atau foto furnitur menarik.</small>
                 </div>
-                <div class="banner-img-preview">
-                    <img src="<?= htmlspecialchars(get_image_url($b_kanan_atas['gambar'])); ?>" alt="Banner Kanan Atas">
-                </div>
-                <form action="admin_banner.php" method="POST" enctype="multipart/form-data" class="banner-card-body">
-                    <input type="hidden" name="posisi" value="kanan_atas">
-                    
+
+                <div style="display:flex; flex-direction:column; gap:14px;">
                     <div class="form-group">
-                        <label>Ganti Gambar Banner:</label>
-                        <input type="file" name="gambar_banner" class="form-control" accept="image/*">
-                        <small style="color:#64748b; font-size:0.75rem;">Disarankan rasio lebar (mis. 600x350px)</small>
+                        <label>Badge Teks Kecil:</label>
+                        <input type="text" name="badge_text" class="form-control" value="<?= htmlspecialchars($hero_data['badge_text']); ?>" placeholder="Contoh: Sentuhan Kayu Alami Berkualitas">
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div class="form-group">
+                            <label>Judul Utama (Baris 1):</label>
+                            <input type="text" name="judul_baris1" class="form-control" value="<?= htmlspecialchars($hero_data['judul_baris1']); ?>" placeholder="Hadirkan Kenyamanan &">
+                        </div>
+                        <div class="form-group">
+                            <label>Judul Utama (Baris 2 Berwarna):</label>
+                            <input type="text" name="judul_baris2" class="form-control" value="<?= htmlspecialchars($hero_data['judul_baris2']); ?>" placeholder="Elegan di Rumah Anda">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Paragraf Deskripsi Hero:</label>
+                        <textarea name="deskripsi" class="form-control" rows="3"><?= htmlspecialchars($hero_data['deskripsi']); ?></textarea>
                     </div>
 
-                    <div class="form-group">
-                        <label>Judul / Alt Teks:</label>
-                        <input type="text" name="judul" class="form-control" value="<?= htmlspecialchars($b_kanan_atas['judul']); ?>" placeholder="Contoh: Furniture Minimalis">
-                    </div>
-
-                    <div class="form-group">
-                        <label>Subjudul / Keterangan Singkat:</label>
-                        <input type="text" name="subjudul" class="form-control" value="<?= htmlspecialchars($b_kanan_atas['subjudul'] ?? ''); ?>" placeholder="Contoh: Tren Ruang Tamu">
-                    </div>
-
-                    <div class="form-group">
-                        <label>Link Target (URL):</label>
-                        <input type="text" name="link_url" class="form-control" value="<?= htmlspecialchars($b_kanan_atas['link_url'] ?? '#koleksi'); ?>" placeholder="Contoh: #koleksi atau detail.php?id=2">
-                    </div>
-
-                    <button type="submit" name="simpan_banner" class="btn-save">
-                        <i class="fa-solid fa-floppy-disk"></i> Simpan Kanan Atas
+                    <button type="submit" name="simpan_hero" class="btn-save" style="margin-top:10px; width:fit-content; padding:12px 28px;">
+                        <i class="fa-solid fa-floppy-disk"></i> Simpan Banner Hero Utama
                     </button>
-                </form>
+                </div>
+            </form>
+        </div>
+
+        <!-- BAGIAN 2: GRID BANNER SHOWCASE -->
+        <div class="section-box" style="margin-bottom:0;">
+            <div class="section-box-title">
+                <i class="fa-solid fa-table-cells-large" style="color:#4b5e2d;"></i> 2. Banner Grid Showcase (Featured Grid)
+            </div>
+            <div class="section-box-desc">
+                3 Kotak Banner promosi di bawah hero dan tepat di atas katalog "Our Products Collections".
             </div>
 
-            <!-- 3. BANNER KANAN BAWAH -->
-            <?php 
-                $b_kanan_bawah = $banner_data['kanan_bawah'] ?? [
-                    'posisi' => 'kanan_bawah',
-                    'judul' => 'Dekorasi Estetik',
-                    'subjudul' => 'Kualitas Terbaik',
-                    'gambar' => 'images/kananbawah.png',
-                    'link_url' => '#koleksi'
-                ];
-            ?>
-            <div class="banner-card">
-                <div class="banner-card-header">
-                    <span style="font-weight:700; color:#1e293b;"><i class="fa-solid fa-image"></i> Banner Kanan Bawah</span>
-                    <span class="banner-badge bawah">Kanan Bawah</span>
+            <div class="banner-grid">
+
+                <!-- 1. BANNER KIRI BESAR -->
+                <?php 
+                    $b_kiri = $banner_data['kiri'] ?? [
+                        'posisi' => 'kiri',
+                        'judul' => 'Koleksi Pilihan',
+                        'subjudul' => 'Furnitur Kayu Pilihan',
+                        'gambar' => 'images/furniturkiri.png',
+                        'link_url' => '#koleksi'
+                    ];
+                ?>
+                <div class="banner-card">
+                    <div class="banner-card-header">
+                        <span style="font-weight:700; color:#1e293b;"><i class="fa-solid fa-image"></i> Banner Kiri (Utama)</span>
+                        <span class="banner-badge kiri">Kiri Besar</span>
+                    </div>
+                    <div class="banner-img-preview">
+                        <img src="<?= htmlspecialchars(get_image_url($b_kiri['gambar'])); ?>" alt="Banner Kiri">
+                    </div>
+                    <form action="admin_banner.php" method="POST" enctype="multipart/form-data" class="banner-card-body">
+                        <input type="hidden" name="posisi" value="kiri">
+                        
+                        <div class="form-group">
+                            <label>Ganti Gambar Banner:</label>
+                            <input type="file" name="gambar_banner" class="form-control" accept="image/*">
+                            <small style="color:#64748b; font-size:0.75rem;">Disarankan rasio tinggi (mis. 600x800px)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Judul / Alt Teks:</label>
+                            <input type="text" name="judul" class="form-control" value="<?= htmlspecialchars($b_kiri['judul']); ?>" placeholder="Contoh: Koleksi Pilihan">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Link Target (URL):</label>
+                            <input type="text" name="link_url" class="form-control" value="<?= htmlspecialchars($b_kiri['link_url'] ?? '#koleksi'); ?>" placeholder="Contoh: #koleksi atau detail.php?id=1">
+                        </div>
+
+                        <button type="submit" name="simpan_banner" class="btn-save">
+                            <i class="fa-solid fa-floppy-disk"></i> Simpan Banner Kiri
+                        </button>
+                    </form>
                 </div>
-                <div class="banner-img-preview">
-                    <img src="<?= htmlspecialchars(get_image_url($b_kanan_bawah['gambar'])); ?>" alt="Banner Kanan Bawah">
+
+                <!-- 2. BANNER KANAN ATAS -->
+                <?php 
+                    $b_kanan_atas = $banner_data['kanan_atas'] ?? [
+                        'posisi' => 'kanan_atas',
+                        'judul' => 'Furniture Minimalis',
+                        'subjudul' => 'Desain Estetik Modern',
+                        'gambar' => 'images/kananatas.png',
+                        'link_url' => '#koleksi'
+                    ];
+                ?>
+                <div class="banner-card">
+                    <div class="banner-card-header">
+                        <span style="font-weight:700; color:#1e293b;"><i class="fa-solid fa-image"></i> Banner Kanan Atas</span>
+                        <span class="banner-badge atas">Kanan Atas</span>
+                    </div>
+                    <div class="banner-img-preview">
+                        <img src="<?= htmlspecialchars(get_image_url($b_kanan_atas['gambar'])); ?>" alt="Banner Kanan Atas">
+                    </div>
+                    <form action="admin_banner.php" method="POST" enctype="multipart/form-data" class="banner-card-body">
+                        <input type="hidden" name="posisi" value="kanan_atas">
+                        
+                        <div class="form-group">
+                            <label>Ganti Gambar Banner:</label>
+                            <input type="file" name="gambar_banner" class="form-control" accept="image/*">
+                            <small style="color:#64748b; font-size:0.75rem;">Disarankan rasio lebar (mis. 600x350px)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Judul / Alt Teks:</label>
+                            <input type="text" name="judul" class="form-control" value="<?= htmlspecialchars($b_kanan_atas['judul']); ?>" placeholder="Contoh: Furniture Minimalis">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Link Target (URL):</label>
+                            <input type="text" name="link_url" class="form-control" value="<?= htmlspecialchars($b_kanan_atas['link_url'] ?? '#koleksi'); ?>" placeholder="Contoh: #koleksi atau detail.php?id=2">
+                        </div>
+
+                        <button type="submit" name="simpan_banner" class="btn-save">
+                            <i class="fa-solid fa-floppy-disk"></i> Simpan Kanan Atas
+                        </button>
+                    </form>
                 </div>
-                <form action="admin_banner.php" method="POST" enctype="multipart/form-data" class="banner-card-body">
-                    <input type="hidden" name="posisi" value="kanan_bawah">
-                    
-                    <div class="form-group">
-                        <label>Ganti Gambar Banner:</label>
-                        <input type="file" name="gambar_banner" class="form-control" accept="image/*">
-                        <small style="color:#64748b; font-size:0.75rem;">Disarankan rasio lebar (mis. 600x350px)</small>
-                    </div>
 
-                    <div class="form-group">
-                        <label>Judul / Alt Teks:</label>
-                        <input type="text" name="judul" class="form-control" value="<?= htmlspecialchars($b_kanan_bawah['judul']); ?>" placeholder="Contoh: Dekorasi Estetik">
+                <!-- 3. BANNER KANAN BAWAH -->
+                <?php 
+                    $b_kanan_bawah = $banner_data['kanan_bawah'] ?? [
+                        'posisi' => 'kanan_bawah',
+                        'judul' => 'Dekorasi Estetik',
+                        'subjudul' => 'Kualitas Terbaik',
+                        'gambar' => 'images/kananbawah.png',
+                        'link_url' => '#koleksi'
+                    ];
+                ?>
+                <div class="banner-card">
+                    <div class="banner-card-header">
+                        <span style="font-weight:700; color:#1e293b;"><i class="fa-solid fa-image"></i> Banner Kanan Bawah</span>
+                        <span class="banner-badge bawah">Kanan Bawah</span>
                     </div>
-
-                    <div class="form-group">
-                        <label>Subjudul / Keterangan Singkat:</label>
-                        <input type="text" name="subjudul" class="form-control" value="<?= htmlspecialchars($b_kanan_bawah['subjudul'] ?? ''); ?>" placeholder="Contoh: Garansi Kepuasan">
+                    <div class="banner-img-preview">
+                        <img src="<?= htmlspecialchars(get_image_url($b_kanan_bawah['gambar'])); ?>" alt="Banner Kanan Bawah">
                     </div>
+                    <form action="admin_banner.php" method="POST" enctype="multipart/form-data" class="banner-card-body">
+                        <input type="hidden" name="posisi" value="kanan_bawah">
+                        
+                        <div class="form-group">
+                            <label>Ganti Gambar Banner:</label>
+                            <input type="file" name="gambar_banner" class="form-control" accept="image/*">
+                            <small style="color:#64748b; font-size:0.75rem;">Disarankan rasio lebar (mis. 600x350px)</small>
+                        </div>
 
-                    <div class="form-group">
-                        <label>Link Target (URL):</label>
-                        <input type="text" name="link_url" class="form-control" value="<?= htmlspecialchars($b_kanan_bawah['link_url'] ?? '#koleksi'); ?>" placeholder="Contoh: #koleksi atau detail.php?id=3">
-                    </div>
+                        <div class="form-group">
+                            <label>Judul / Alt Teks:</label>
+                            <input type="text" name="judul" class="form-control" value="<?= htmlspecialchars($b_kanan_bawah['judul']); ?>" placeholder="Contoh: Dekorasi Estetik">
+                        </div>
 
-                    <button type="submit" name="simpan_banner" class="btn-save">
-                        <i class="fa-solid fa-floppy-disk"></i> Simpan Kanan Bawah
-                    </button>
-                </form>
+                        <div class="form-group">
+                            <label>Link Target (URL):</label>
+                            <input type="text" name="link_url" class="form-control" value="<?= htmlspecialchars($b_kanan_bawah['link_url'] ?? '#koleksi'); ?>" placeholder="Contoh: #koleksi atau detail.php?id=3">
+                        </div>
+
+                        <button type="submit" name="simpan_banner" class="btn-save">
+                            <i class="fa-solid fa-floppy-disk"></i> Simpan Kanan Bawah
+                        </button>
+                    </form>
+                </div>
+
             </div>
-
         </div>
 
     </div>
