@@ -76,6 +76,23 @@ for ($i = 6; $i >= 0; $i--) {
 $q_products = db_query($koneksi, "SELECT COUNT(*) as total FROM produk");
 $total_products = db_fetch_assoc($q_products)['total'];
 
+// 7. Ambil Data Produk Terlaris (Berdasarkan jumlah pesanan)
+$q_top_products = db_query($koneksi, "
+    SELECT pr.id_produk, pr.nama_produk, pr.gambar_utama, pr.harga_dasar, pr.harga_display,
+           COUNT(ps.id_pesanan) as total_terjual
+    FROM produk pr
+    LEFT JOIN pesanan ps ON pr.id_produk = ps.id_produk
+    GROUP BY pr.id_produk, pr.nama_produk, pr.gambar_utama, pr.harga_dasar, pr.harga_display
+    ORDER BY total_terjual DESC, pr.id_produk ASC
+    LIMIT 5
+");
+$top_products = [];
+if($q_top_products) {
+    while($tp = db_fetch_assoc($q_top_products)) {
+        $top_products[] = $tp;
+    }
+}
+
 // === AMBIL DATA PESANAN YANG BUTUH TINDAKAN (Limit 5 terbaru) ===
 $q_action_needed = db_query($koneksi, "SELECT * FROM pesanan WHERE status_pesanan = 'Sedang Diproses' OR status_pembayaran = 'Menunggu Konfirmasi' OR status_pembayaran = 'Menunggu Konfirmasi Cicilan' ORDER BY tanggal_pesan DESC LIMIT 5");
 ?>
@@ -360,13 +377,53 @@ $q_action_needed = db_query($koneksi, "SELECT * FROM pesanan WHERE status_pesana
                 </div>
 
                 <div class="side-box">
-                    <h3>Produk Terlaris</h3>
-                    <div style="display:flex; gap:15px; align-items:center;">
-                        <div style="width:70px; height:70px; background-color:#f1c40f; border-radius:8px;"></div>
-                        <div>
-                            <h4 style="font-size:1rem; color:#111;">Kitchen Set Premium</h4>
-                            <p style="font-size:0.85rem; color:#666;">Terjual: 12 Unit</p>
-                        </div>
+                    <h3>Produk Terlaris <i class="fa-solid fa-crown" style="color:#f39c12;"></i></h3>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <?php if(!empty($top_products)) { 
+                            foreach($top_products as $index => $tp) {
+                                $rank = $index + 1;
+                                $rank_bg = $rank == 1 ? '#f39c12' : ($rank == 2 ? '#95a5a6' : ($rank == 3 ? '#cd7f32' : '#e0e0e0'));
+                                $rank_color = $rank <= 3 ? '#fff' : '#555';
+                                $img_url = !empty($tp['gambar_utama']) ? get_image_url($tp['gambar_utama']) : '';
+                        ?>
+                            <div style="display:flex; gap:12px; align-items:center; padding: 8px; border-radius: 8px; background-color: #fafbfc; border: 1px solid #f0f0f0;">
+                                <div style="position: relative; width:54px; height:54px; flex-shrink: 0;">
+                                    <?php if(!empty($img_url)) { ?>
+                                        <img src="<?= htmlspecialchars($img_url); ?>" alt="<?= htmlspecialchars($tp['nama_produk']); ?>" style="width:100%; height:100%; object-fit:cover; border-radius:8px; border:1px solid #e5e7eb;">
+                                    <?php } else { ?>
+                                        <div style="width:100%; height:100%; background-color:#eef2f5; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#999; font-size:1.2rem;">
+                                            <i class="fa-solid fa-couch"></i>
+                                        </div>
+                                    <?php } ?>
+                                    <span style="position: absolute; top:-4px; left:-4px; background:<?= $rank_bg ?>; color:<?= $rank_color ?>; font-size:0.65rem; font-weight:700; width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 4px rgba(0,0,0,0.15);">
+                                        <?= $rank ?>
+                                    </span>
+                                </div>
+                                <div style="flex:1; min-width: 0;">
+                                    <a href="admin_detail_produk.php?id=<?= $tp['id_produk']; ?>" style="text-decoration:none; color:inherit;">
+                                        <h4 style="font-size:0.9rem; color:#111; margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="<?= htmlspecialchars($tp['nama_produk']); ?>">
+                                            <?= htmlspecialchars($tp['nama_produk']); ?>
+                                        </h4>
+                                    </a>
+                                    <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; color:#666;">
+                                        <span style="color:#27ae60; font-weight:600;">
+                                            <?= intval($tp['total_terjual']) ?> pesanan
+                                        </span>
+                                        <a href="admin_detail_produk.php?id=<?= $tp['id_produk']; ?>" style="color:#384e1b; font-size:0.75rem; text-decoration:none;">
+                                            Detail <i class="fa-solid fa-arrow-right"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php 
+                            }
+                        } else { 
+                        ?>
+                            <div style="text-align:center; padding: 20px; color:#888;">
+                                <i class="fa-solid fa-box-open" style="font-size: 2rem; color:#ccc; margin-bottom: 8px;"></i>
+                                <p style="font-size:0.85rem;">Belum ada data produk terlaris.</p>
+                            </div>
+                        <?php } ?>
                     </div>
                 </div>
 
