@@ -76,7 +76,7 @@ for ($i = 6; $i >= 0; $i--) {
 $q_products = db_query($koneksi, "SELECT COUNT(*) as total FROM produk");
 $total_products = db_fetch_assoc($q_products)['total'];
 
-// 7. Ambil Data Produk Terlaris (Berdasarkan jumlah pesanan)
+// 7. Ambil Data Produk Terlaris (Peringkat 1, 2, 3 saja)
 $q_top_products = db_query($koneksi, "
     SELECT pr.id_produk, pr.nama_produk, pr.gambar_utama, pr.harga_dasar, pr.harga_display,
            COUNT(ps.id_pesanan) as total_terjual
@@ -84,7 +84,7 @@ $q_top_products = db_query($koneksi, "
     LEFT JOIN pesanan ps ON pr.id_produk = ps.id_produk
     GROUP BY pr.id_produk, pr.nama_produk, pr.gambar_utama, pr.harga_dasar, pr.harga_display
     ORDER BY total_terjual DESC, pr.id_produk ASC
-    LIMIT 5
+    LIMIT 3
 ");
 $top_products = [];
 if($q_top_products) {
@@ -284,9 +284,14 @@ $q_action_needed = db_query($koneksi, "SELECT * FROM pesanan WHERE status_pesana
                 <span class="address">Jl. Ronggo, Kebumen</span>
             </div>
         </div>
-         <a href="logout.php" style="color: inherit; text-decoration: none;" title="Logout">
-         <i class="fa-solid fa-right-from-bracket topbar-icon" style="color: #e74c3c;"></i>
-         </a>
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <a href="home.php" style="font-size: 0.88rem; font-weight: 700; color: #384e1b; text-decoration: none; padding: 6px 14px; background: #eef5eb; border-radius: 99px; display: inline-flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-eye"></i> Pratinjau Toko
+            </a>
+            <a href="logout.php" style="color: inherit; text-decoration: none;" title="Logout">
+                <i class="fa-solid fa-right-from-bracket topbar-icon" style="color: #e74c3c;"></i>
+            </a>
+        </div>
         </div>
 
     <div class="container">

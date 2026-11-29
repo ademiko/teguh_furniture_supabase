@@ -3,10 +3,11 @@ session_start();
 require 'koneksi.php'; // === Panggil file koneksi database ===
 
 // === PROTEKSI HALAMAN ===
-if (!isset($_SESSION['login']) || $_SESSION['role'] !== 'user') {
+if (!isset($_SESSION['login'])) {
     header("Location: index.php");
     exit;
 }
+$is_admin_preview = (isset($_SESSION['role']) && $_SESSION['role'] === 'admin');
 
 // 🔽🔽🔽 TANGKAP KEYWORD PENCARIAN 🔽🔽🔽
 $search_keyword = "";
@@ -702,6 +703,26 @@ if (isset($_GET['cari'])) {
     <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
+
+    <?php if ($is_admin_preview) { ?>
+    <!-- Topbar Banner Pratinjau Toko untuk Admin -->
+    <div style="background: linear-gradient(135deg, #1f2937, #111827); color: #fff; padding: 10px 20px; font-size: 0.88rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.25);">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="background: #f59e0b; color: #111; font-weight: 800; font-size: 0.72rem; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;">
+                Mode Pratinjau
+            </span>
+            <span style="color: #e5e7eb;">Anda sedang melihat tampilan toko sebagai <strong>Pembeli/User</strong>.</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <a href="admin_produk.php" style="background: #384e1b; color: #fff; text-decoration: none; font-weight: 700; padding: 6px 14px; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; font-size: 0.82rem;">
+                <i class="fa-solid fa-arrow-left"></i> Kembali ke Produk Admin
+            </a>
+            <a href="admin_home.php" style="background: rgba(255,255,255,0.15); color: #fff; text-decoration: none; font-weight: 600; padding: 6px 12px; border-radius: 6px; font-size: 0.82rem;">
+                Dashboard
+            </a>
+        </div>
+    </div>
+    <?php } ?>
 
     <div class="navbar-wrapper">
         <nav class="navbar">
