@@ -1,0 +1,124 @@
+/* ==========================================================================
+   Teguh Furniture - Footer (hijau, senada dengan tema utama)
+   ========================================================================== */
+.tf-footer {
+  background: linear-gradient(135deg, #122416 0%, #1e3a24 100%);
+  color: rgba(255, 255, 255, 0.78);
+  border-radius: 28px 28px 0 0;
+  padding: 56px 0 0;
+  margin-top: -1px;
+  font-size: 0.93rem;
+  line-height: 1.6;
+}
+.tf-footer-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+.tf-footer-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 0.8fr 1.4fr 1.2fr;
+  gap: 40px;
+  padding-bottom: 40px;
+}
+
+.tf-footer h4 {
+  color: #ffffff;
+  font-size: 1.02rem;
+  font-weight: 700;
+  margin: 0 0 16px;
+  padding-bottom: 10px;
+  position: relative;
+}
+.tf-footer h4::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 34px; height: 3px;
+  border-radius: 3px;
+  background: #c59b27;
+}
+
+.tf-footer a { color: inherit; text-decoration: none; transition: color 0.2s ease; }
+.tf-footer a:hover { color: #e5c566; }
+.tf-footer ul { list-style: none; margin: 0; padding: 0; }
+.tf-footer li { margin-bottom: 10px; }
+
+/* Brand */
+.tf-footer-logo { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.tf-footer-logo img {
+  height: 46px;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 4px 6px;
+}
+.tf-footer-logo span { display: flex; flex-direction: column; line-height: 1.1; }
+.tf-footer-logo strong { color: #ffffff; font-size: 1.2rem; font-weight: 800; letter-spacing: 0.5px; }
+.tf-footer-logo small { color: #c59b27; font-size: 0.74rem; font-weight: 700; letter-spacing: 1.6px; }
+.tf-footer-brand p { margin: 0 0 18px; max-width: 340px; }
+
+/* Media sosial */
+.tf-footer-social { display: flex; flex-wrap: wrap; gap: 10px; }
+.tf-footer-social a {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 1.05rem;
+  transition: all 0.25s ease;
+}
+.tf-footer-social a:hover {
+  background: #c59b27;
+  border-color: #c59b27;
+  color: #122416;
+  transform: translateY(-3px);
+}
+
+/* Kontak */
+.tf-footer-contact li { display: flex; gap: 12px; align-items: flex-start; }
+.tf-footer-contact i { color: #c59b27; width: 18px; margin-top: 4px; text-align: center; flex: 0 0 auto; }
+.tf-footer-contact span, .tf-footer-contact a { overflow-wrap: anywhere; }
+
+/* Pembayaran */
+.tf-footer-note { margin: 0 0 14px; }
+.tf-footer-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  padding: 7px 14px;
+  border-radius: 99px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin: 0 8px 8px 0;
+}
+.tf-footer-chip i { color: #c59b27; }
+
+/* Baris bawah */
+.tf-footer-bottom {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 20px 0 24px;
+  font-size: 0.86rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+.tf-footer-top { font-weight: 600; color: rgba(255, 255, 255, 0.85); }
+
+/* Tablet */
+@media (max-width: 992px) {
+  .tf-footer-grid { grid-template-columns: 1fr 1fr; gap: 32px 28px; }
+  .tf-footer-brand { grid-column: 1 / -1; }
+}
+
+/* HP */
+@media (max-width: 600px) {
+  .tf-footer { border-radius: 22px 22px 0 0; padding-top: 38px; }
+  .tf-footer-inner { padding: 0 18px; }
+  .tf-footer-grid { grid-template-columns: 1fr; gap: 28px; padding-bottom: 28px; }
+  .tf-footer-bottom { flex-direction: column; align-items: flex-start; }
+}
+
+/* Desktop: beri ruang agar tombol melayang "Pesanan Saya" tidak menutupi baris bawah */
+@media (min-width: 901px) {
+  body:has(.btn-paketku-fixed) .tf-footer-bottom { padding-right: 210px; }
+}

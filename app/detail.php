@@ -510,6 +510,7 @@ if(!$produk) {
             .modal-content { padding: 24px 18px; width: 95%; }
         }
     </style>
+    <link rel="stylesheet" href="css/footer.css">
     <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
@@ -823,6 +824,8 @@ if(!$produk) {
             cb.addEventListener('change', hitungTotal);
         });
     </script>
+
+    <?php include __DIR__ . '/footer.inc.php'; ?>
 
     <!-- Mobile Bottom Navigation Bar -->
     <nav class="mobile-bottom-nav">

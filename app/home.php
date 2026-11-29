@@ -738,6 +738,7 @@ if ($res_b) {
             }
         }
     </style>
+    <link rel="stylesheet" href="css/footer.css">
     <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
@@ -938,6 +939,8 @@ if ($res_b) {
         </div> 
     </div> 
     
+    <?php include __DIR__ . '/footer.inc.php'; ?>
+
     <a href="paketku.php" class="btn-paketku-fixed">
         <i class="fa-solid fa-clipboard-list"></i> Pesanan Saya
     </a>
