@@ -1,8 +1,7 @@
 <?php
 /* ========================================================
  * NAMA PROYEK: TEGUH FURNITURE (NATIVE PHP)
- * DEVELOPER  : Akhmad Akbar Syarifudin (NIM: 240202828)
- * KELAS      : 4IKRA - Universitas Putra Bangsa
+ * DEVELOPER  : Ade Miko
  * --------------------------------------------------------
  * VERSI SUPABASE (PostgreSQL) - hanya lapisan koneksi yang
  * diganti. Logika aplikasi lain tidak diubah.
