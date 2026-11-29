@@ -27,10 +27,11 @@ $banner_list = [
     'kanan_atas' => ['gambar' => 'images/kananatas.png', 'judul' => 'Furniture Minimalis', 'link_url' => '#koleksi'],
     'kanan_bawah' => ['gambar' => 'images/kananbawah.png', 'judul' => 'Dekorasi Estetik', 'link_url' => '#koleksi']
 ];
-$res_b = db_query($koneksi, "SELECT * FROM pengaturan_banner");
+$res_b = db_query($koneksi, "SELECT posisi, judul, subjudul, gambar, link_url FROM pengaturan_banner");
 if ($res_b) {
     while ($rb = db_fetch_assoc($res_b)) {
-        $banner_list[$rb['posisi']] = $rb;
+        $pos = trim($rb['posisi']);
+        $banner_list[$pos] = $rb;
     }
 }
 ?>
