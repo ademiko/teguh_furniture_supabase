@@ -1,4 +1,7 @@
 <?php
+header("Cache-Control: no-cache, no-store, must-revalidate");
+header("Pragma: no-cache");
+header("Expires: 0");
 session_start();
 require 'koneksi.php'; // === Panggil file koneksi database ===
 
@@ -340,7 +343,8 @@ if ($res_b) {
         .box img { 
             width: 100%; 
             height: 100%; 
-            object-fit: cover; 
+            object-fit: contain; 
+            background: #ffffff;
             transition: transform 0.5s ease;
         }
         .box:hover img {
