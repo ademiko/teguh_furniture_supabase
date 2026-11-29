@@ -242,6 +242,117 @@ function deteksi_mime_gambar($tmp_path) {
 }
 
 /**
+ * Bersihkan gambar lewat GD: decode lalu simpan ulang sebagai JPEG/PNG baru yang pasti valid,
+ * perkecil jika terlalu lebar, dan perbaiki orientasi foto HP (EXIF).
+ * Mengembalikan ['path','mime','ext'] (file sementara) atau null jika GD tidak tersedia / gagal.
+ */
+function normalisasi_gambar($tmp_path, $mime) {
+    if ($mime === 'image/svg+xml' || !function_exists('imagecreatefromstring')) { return null; }
+    $data = @file_get_contents($tmp_path);
+    if ($data === false) { return null; }
+    $img = @imagecreatefromstring($data);
+    if (!$img) { return null; }
+
+    if ($mime === 'image/jpeg' && function_exists('exif_read_data')) {
+        $exif = @exif_read_data($tmp_path);
+        $o = is_array($exif) && isset($exif['Orientation']) ? (int)$exif['Orientation'] : 1;
+        $sudut = [3 => 180, 6 => -90, 8 => 90];
+        if (isset($sudut[$o])) {
+            $rot = @imagerotate($img, $sudut[$o], 0);
+            if ($rot) { imagedestroy($img); $img = $rot; }
+        }
+    }
+
+    $w = imagesx($img); $h = imagesy($img);
+    $pakai_png = ($mime !== 'image/jpeg');
+    $maks = 1600;
+    if ($w > $maks) {
+        $nh = (int)round($h * $maks / $w);
+        $baru = imagecreatetruecolor($maks, $nh);
+        if ($pakai_png) {
+            imagealphablending($baru, false);
+            imagesavealpha($baru, true);
+            imagefilledrectangle($baru, 0, 0, $maks, $nh, imagecolorallocatealpha($baru, 0, 0, 0, 127));
+        }
+        imagecopyresampled($baru, $img, 0, 0, 0, 0, $maks, $nh, $w, $h);
+        imagedestroy($img);
+        $img = $baru;
+    }
+
+    $out = tempnam(sys_get_temp_dir(), 'tfimg');
+    if (!$out) { imagedestroy($img); return null; }
+    if ($pakai_png) {
+        imagealphablending($img, false);
+        imagesavealpha($img, true);
+        $ok = @imagepng($img, $out, 6);
+    } else {
+        $ok = @imagejpeg($img, $out, 85);
+    }
+    imagedestroy($img);
+    if (!$ok || !is_file($out) || filesize($out) < 100) { @unlink($out); return null; }
+    return ['path' => $out, 'mime' => $pakai_png ? 'image/png' : 'image/jpeg', 'ext' => $pakai_png ? 'png' : 'jpg'];
+}
+
+/**
+ * Unduh ulang gambar dari URL publik dan pastikan benar-benar gambar valid.
+ * Mengembalikan ['ok' => bool, 'info' => 'HTTP 200, image/jpeg, 123456 byte'].
+ */
+function verifikasi_url_gambar($url) {
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 20]);
+    $body = curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $ctype = (string)curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+    curl_close($ch);
+    $ukuran = is_string($body) ? strlen($body) : 0;
+    $valid = false;
+    if ($code === 200 && $ukuran > 0) {
+        $valid = (@getimagesizefromstring($body) !== false) || stripos(substr($body, 0, 2048), '<svg') !== false;
+    }
+    return ['ok' => $valid, 'info' => "HTTP $code, $ctype, $ukuran byte"];
+}
+
+/**
+ * Alur lengkap upload gambar banner/hero: validasi -> bersihkan -> unggah -> verifikasi.
+ * Mengembalikan ['url' => string|null, 'error' => string].
+ */
+function upload_gambar_banner($file, $prefix) {
+    $tmp_asli = $file['tmp_name'] ?? '';
+    $mime = deteksi_mime_gambar($tmp_asli);
+    if (!$mime) {
+        return ['url' => null, 'error' => 'File bukan gambar yang valid / rusak (mungkin HEIC atau hanya diganti ekstensinya). Simpan ulang sebagai JPG atau PNG lalu unggah lagi.'];
+    }
+    $peta_ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif', 'image/avif' => 'avif', 'image/svg+xml' => 'svg'];
+    $ext = $peta_ext[$mime];
+    $tmp = $tmp_asli;
+    $mime_kirim = $mime;
+
+    $norm = normalisasi_gambar($tmp_asli, $mime);
+    if ($norm) { $tmp = $norm['path']; $mime_kirim = $norm['mime']; $ext = $norm['ext']; }
+
+    $dest = 'banner/' . $prefix . '_' . time() . '.' . $ext;
+    $ukuran_kirim = (int)@filesize($tmp);
+    $url = upload_ke_supabase_storage($tmp, $dest, $mime_kirim);
+    if ($norm) { @unlink($norm['path']); }
+
+    if (!$url) {
+        // Fallback lokal (dev) memakai file upload asli
+        $url = simpan_gambar_upload($tmp_asli, $dest, $mime);
+        if (!$url) {
+            return ['url' => null, 'error' => 'Gagal mengirim gambar ke Supabase Storage. Cek SUPABASE_KEY di Vercel dan pastikan bucket "furnitur" ada.'];
+        }
+    }
+
+    if (preg_match('/^https?:\/\//i', $url)) {
+        $v = verifikasi_url_gambar($url);
+        if (!$v['ok']) {
+            return ['url' => null, 'error' => "Gambar terkirim tetapi file di storage tidak valid ({$v['info']}; dikirim $ukuran_kirim byte). Data BELUM disimpan."];
+        }
+    }
+    return ['url' => $url, 'error' => ''];
+}
+
+/**
  * Resolver URL gambar.
  * - kosong -> gambar default /images/kursi.png
  * - http(s)://... atau //... atau data:... -> dibiarkan apa adanya (mis. Supabase Storage / CDN)

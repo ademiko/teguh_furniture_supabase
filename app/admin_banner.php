@@ -57,16 +57,11 @@ if (isset($_POST['simpan_hero'])) {
         $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
         $allowed = ['jpg', 'jpeg', 'png', 'webp', 'svg'];
         if (in_array($ext, $allowed)) {
-            $nama_file = "hero_kursi_" . time() . "." . $ext;
-            $dest_path = "banner/" . $nama_file;
-            $mime_asli = deteksi_mime_gambar($file['tmp_name']);
-            $uploaded = $mime_asli ? simpan_gambar_upload($file['tmp_name'], $dest_path, $mime_asli) : false;
-            if (!$mime_asli) {
-                $pesan_error = "File bukan gambar yang valid / rusak. Simpan ulang sebagai JPG atau PNG lalu unggah lagi.";
-            } elseif ($uploaded) {
-                $gambar_hero_sql = ", gambar_utama = '" . db_escape($koneksi, $uploaded) . "'";
+            $hasil_up = upload_gambar_banner($file, "hero_kursi");
+            if ($hasil_up['url']) {
+                $gambar_hero_sql = ", gambar_utama = '" . db_escape($koneksi, $hasil_up['url']) . "'";
             } else {
-                $pesan_error = "Gagal mengunggah foto produk hero.";
+                $pesan_error = $hasil_up['error'];
             }
         } else {
             $pesan_error = "Format file foto hero tidak didukung (gunakan JPG, PNG, WebP).";
@@ -105,18 +100,12 @@ if (isset($_POST['simpan_banner'])) {
             $allowed = ['jpg', 'jpeg', 'png', 'webp', 'svg'];
 
             if (in_array($ext, $allowed)) {
-                $nama_file = "banner_" . $posisi . "_" . time() . "." . $ext;
-                $dest_path = "banner/" . $nama_file;
-                $mime_asli = deteksi_mime_gambar($file['tmp_name']);
-                $uploaded = $mime_asli ? simpan_gambar_upload($file['tmp_name'], $dest_path, $mime_asli) : false;
-                
-                if (!$mime_asli) {
-                    $pesan_error = "File bukan gambar yang valid / rusak. Simpan ulang sebagai JPG atau PNG lalu unggah lagi.";
-                } elseif ($uploaded) {
-                    $gambar_db = $uploaded;
+                $hasil_up = upload_gambar_banner($file, "banner_" . $posisi);
+                if ($hasil_up['url']) {
+                    $gambar_db = $hasil_up['url'];
                     $update_gambar = true;
                 } else {
-                    $pesan_error = "Gagal mengunggah gambar. Pastikan format file sesuai.";
+                    $pesan_error = $hasil_up['error'];
                 }
             } else {
                 $pesan_error = "Format file tidak didukung. Gunakan JPG, PNG, atau WebP.";
