@@ -12,6 +12,43 @@
  * Ambil dari: Supabase > Connect > Session pooler
  * ======================================================== */
 
+/* ---------- Muat .env.local / .env lokal (tidak menimpa env yang sudah ada, mis. Vercel) ---------- */
+if (!function_exists('tf_load_env')) {
+    function tf_load_env($file) {
+        if (!is_string($file) || !is_file($file) || !is_readable($file)) return;
+        $lines = file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        if ($lines === false) return;
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if ($line === '' || $line[0] === '#') continue;
+            if (strpos($line, '=') === false) continue;
+            [$name, $value] = explode('=', $line, 2);
+            $name = trim($name);
+            if ($name === '') continue;
+            $value = trim($value);
+            // buang kutip pembungkus (Vercel CLI kadang menulis nilai dalam tanda kutip)
+            if (strlen($value) >= 2) {
+                $first = $value[0];
+                $last  = $value[strlen($value) - 1];
+                if (($first === '"' || $first === "'") && $last === $first) {
+                    $value = substr($value, 1, -1);
+                }
+            }
+            // jangan menimpa env yang sudah di-set (mis. Environment Variables Vercel)
+            $existing = getenv($name);
+            if ($existing === false || $existing === '') {
+                putenv($name . '=' . $value);
+                $_ENV[$name] = $value;
+                $_SERVER[$name] = $value;
+            }
+        }
+    }
+}
+tf_load_env(__DIR__ . '/../.env.local');
+tf_load_env(__DIR__ . '/../.env');
+tf_load_env(__DIR__ . '/.env.local');
+tf_load_env(__DIR__ . '/.env');
+
 $host = getenv('DB_HOST') ?: 'aws-1-ap-southeast-1.pooler.supabase.com';
 $port = getenv('DB_PORT') ?: '5432';
 $db   = getenv('DB_NAME') ?: 'postgres';
@@ -110,6 +147,11 @@ define('SUPABASE_STORAGE_BUCKET', getenv('SUPABASE_BUCKET') ?: 'furnitur');
  * Mengembalikan URL publik file jika berhasil, atau false jika gagal.
  */
 function upload_ke_supabase_storage($tmp_path, $destination_path, $mime_type = '') {
+    // Tanpa key, upload pasti ditolak (403). Jangan pura-pura berhasil.
+    if (SUPABASE_STORAGE_KEY === '') {
+        @error_log('Supabase Storage: SUPABASE_KEY kosong; upload dilewati.');
+        return false;
+    }
     if (!file_exists($tmp_path)) {
         return false;
     }
@@ -147,21 +189,62 @@ function upload_ke_supabase_storage($tmp_path, $destination_path, $mime_type = '
     if ($http_code === 200 || $http_code === 201) {
         return rtrim(SUPABASE_STORAGE_URL, '/') . "/storage/v1/object/public/$bucket/$clean_path";
     }
-    
+
+    @error_log("Supabase Storage upload gagal (HTTP $http_code) untuk $clean_path");
     return false;
 }
 
 /**
- * Resolver URL gambar:
- * Mendukung URL eksternal (Supabase/CDN) maupun path lokal (images/...)
+ * Simpan satu file gambar upload.
+ * 1) Supabase Storage (satu-satunya penyimpanan PERMANEN di Vercel) -> URL publik penuh.
+ * 2) Fallback lokal ke public/images (HANYA dev lokal; di Vercel read-only pasti gagal).
+ * Mengembalikan string yang layak disimpan di DB (URL penuh atau 'produk/x'/'opsi/x'),
+ * atau NULL kalau gambar tidak tersimpan permanen -> JANGAN simpan path yang tidak ada.
+ */
+function simpan_gambar_upload($tmp_path, $destination_path, $mime_type = '') {
+    // 1) Supabase Storage
+    $url = upload_ke_supabase_storage($tmp_path, $destination_path, $mime_type);
+    if ($url) {
+        return $url;
+    }
+
+    // 2) Fallback lokal (dev lokal)
+    $clean = ltrim(str_replace('\\', '/', $destination_path), '/');
+    // __DIR__ = app/ ; public = app/../public
+    $target = __DIR__ . '/../public/images/' . $clean;
+    $dir = dirname($target);
+    if (!is_dir($dir)) { @mkdir($dir, 0777, true); }
+    if (@move_uploaded_file($tmp_path, $target) && is_file($target)) {
+        return $clean;
+    }
+    return null;
+}
+
+/**
+ * Resolver URL gambar.
+ * - kosong -> gambar default /images/kursi.png
+ * - http(s)://... atau //... atau data:... -> dibiarkan apa adanya (mis. Supabase Storage / CDN)
+ * - path lokal -> URL ABSOLUT /images/... (file harus ada di public/images atau ter-commit)
+ *   mis. 'produk/x.jpg' -> /images/produk/x.jpg ; 'images/produk/x.jpg' -> /images/produk/x.jpg
  */
 function get_image_url($path) {
-    if (empty($path)) {
-        return 'images/kursi.png';
+    $path = trim((string)$path);
+    if ($path === '') {
+        return '/images/kursi.png';
     }
-    if (preg_match('/^https?:\/\//i', $path)) {
+    // URL eksternal / protocol-relative / data URI
+    if (preg_match('/^https?:\/\//i', $path) || strpos($path, '//') === 0 || preg_match('/^data:/i', $path)) {
         return $path;
     }
-    return 'images/' . ltrim($path, '/');
+    $p = str_replace('\\', '/', $path);
+    $p = ltrim($p, '/');
+    // buang prefiks umum
+    if (strpos($p, 'public/') === 0)  { $p = substr($p, 7); }
+    if (strpos($p, 'app/images/') === 0) { $p = 'images/' . substr($p, 11); }
+    // sudah 'images/...' ?
+    if (strpos($p, 'images/') === 0) {
+        return '/' . $p;
+    }
+    return '/images/' . $p;
 }
 ?>

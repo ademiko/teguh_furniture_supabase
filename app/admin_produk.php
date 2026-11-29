@@ -4,7 +4,7 @@ require 'koneksi.php';
 
 // === PROTEKSI HALAMAN ADMIN KETAT ===
 if (!isset($_SESSION['login']) || $_SESSION['role'] !== 'admin') {
-    header("Location: login.php");
+    header("Location: index.php");
     exit;
 }
 

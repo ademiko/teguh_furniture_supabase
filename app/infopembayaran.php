@@ -442,7 +442,7 @@ $ulasan_eksisting = ($cek_ulasan && db_num_rows($cek_ulasan) > 0) ? db_fetch_ass
 
         <div class="content-card">
             <div class="product-summary">
-                <img src="images/<?= htmlspecialchars($data['gambar_utama']); ?>" alt="Produk">
+                <img src="<?= htmlspecialchars(get_image_url($data['gambar_utama'])); ?>" alt="Produk">
                 <div class="product-summary-info">
                     <h3><?= htmlspecialchars($data['nama_produk']); ?></h3>
                     <p>Ukuran: <strong><?= htmlspecialchars($data['luas_m2'] ?? ($data['luas'] ?? '1')); ?> m²</strong> &bull; Nomor ID: <strong>#<?= $id_pesanan; ?></strong></p>

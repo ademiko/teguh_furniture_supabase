@@ -4,7 +4,7 @@ require 'koneksi.php';
 
 // === PROTEKSI HALAMAN ADMIN KETAT ===
 if (!isset($_SESSION['login']) || $_SESSION['role'] !== 'admin') {
-    header("Location: login.php");
+    header("Location: index.php");
     exit;
 }
 
@@ -23,9 +23,10 @@ if (isset($_GET['hapus_opsi'])) {
     $query_gbr_hapus = db_query($koneksi, "SELECT gambar_opsi FROM opsi_produk WHERE id_opsi='$id_hapus'");
     if ($query_gbr_hapus && db_num_rows($query_gbr_hapus) > 0) {
         $data_gbr_hapus = db_fetch_assoc($query_gbr_hapus);
-        // 2. Jika ada gambarnya, hapus file fisiknya dari folder
-        if (!empty($data_gbr_hapus['gambar_opsi']) && file_exists("images/" . $data_gbr_hapus['gambar_opsi'])) {
-            unlink("images/" . $data_gbr_hapus['gambar_opsi']);
+        // 2. Jika ada gambarnya, hapus file fisik lokalnya dari folder (URL Supabase dilewati; di Vercel read-only diam saja)
+        $g = $data_gbr_hapus['gambar_opsi'] ?? '';
+        if ($g !== '' && !preg_match('/^https?:\/\//i', $g) && file_exists("images/" . ltrim($g, '/'))) {
+            @unlink("images/" . ltrim($g, '/'));
         }
     }
     
@@ -38,9 +39,10 @@ if (isset($_GET['hapus_opsi'])) {
 }
 // 🔼🔼🔼 BATAS KODE DIEDIT 🔼🔼🔼
 
-// Pastikan folder khusus produk dan opsi tersedia di dalam folder images
-if (!is_dir('images/produk')) { mkdir('images/produk', 0777, true); }
-if (!is_dir('images/opsi')) { mkdir('images/opsi', 0777, true); }
+// Pastikan folder khusus produk dan opsi tersedia di dalam public/images (hanya dev lokal; di Vercel read-only diam saja)
+$img_root = __DIR__ . '/../public/images';
+if (!is_dir($img_root . '/produk')) { @mkdir($img_root . '/produk', 0777, true); }
+if (!is_dir($img_root . '/opsi'))   { @mkdir($img_root . '/opsi', 0777, true); }
 
 // === LOGIKA SIMPAN PERUBAHAN (UPDATE DATA) ===
 if (isset($_POST['simpan'])) {
@@ -54,11 +56,12 @@ if (isset($_POST['simpan'])) {
 
     // 2. Update Gambar Utama & Hapus Gambar Lama
     if (isset($_FILES['gambar_utama']['name']) && $_FILES['gambar_utama']['name']) {
-        // Hapus file lama fisik jika ada
+        // Hapus file lama fisik LOKAL jika ada (URL Supabase dilewati; di Vercel read-only diam saja; objek storage tidak dihapus)
         $query_old = db_query($koneksi, "SELECT gambar_utama FROM produk WHERE id_produk='$id'");
         $data_old = db_fetch_assoc($query_old);
-        if ($data_old['gambar_utama'] && file_exists("images/".$data_old['gambar_utama'])) {
-            @unlink("images/".$data_old['gambar_utama']); 
+        $old_g = $data_old['gambar_utama'] ?? '';
+        if ($old_g !== '' && !preg_match('/^https?:\/\//i', $old_g) && file_exists("images/" . ltrim($old_g, '/'))) {
+            @unlink("images/" . ltrim($old_g, '/'));
         }
 
         // Bikin nama file baru yang rapi: paket_[id]_[namaproduk].[ext]
@@ -67,12 +70,15 @@ if (isset($_POST['simpan'])) {
         $nama_file_baru = "paket_" . $id . "_" . $nama_bersih . "_" . time() . "." . $ext;
         $path_db = "produk/" . $nama_file_baru;
 
-        // Upload ke Supabase Storage
-        $url_storage = upload_ke_supabase_storage($_FILES['gambar_utama']['tmp_name'], $path_db, $_FILES['gambar_utama']['type'] ?? '');
-        $final_path = $url_storage ? $url_storage : $path_db;
+        // Simpan permanen: Supabase Storage dulu, fallback lokal (dev), JANGAN menimpa gambar lama kalau gagal
+        $final_path = simpan_gambar_upload($_FILES['gambar_utama']['tmp_name'], $path_db, $_FILES['gambar_utama']['type'] ?? '');
 
-        @move_uploaded_file($_FILES['gambar_utama']['tmp_name'], "images/" . $path_db);
-        db_query($koneksi, "UPDATE produk SET gambar_utama = '$final_path' WHERE id_produk = '$id'");
+        if ($final_path) {
+            db_query($koneksi, "UPDATE produk SET gambar_utama = '" . db_escape($koneksi, $final_path) . "' WHERE id_produk = '$id'");
+        } else {
+            // upload gagal: pertahankan gambar lama, beri peringatan
+            $gambar_warn = true;
+        }
     }
 
     // 3. Update Opsi yang sudah ada
@@ -89,11 +95,14 @@ if (isset($_POST['simpan'])) {
                 $nama_file_opsi = "opsi_paket" . $id . "_" . $nama_opsi_bersih . "_" . $id_opsi . "_" . time() . "." . $ext;
                 $path_db_opsi = "opsi/" . $nama_file_opsi;
 
-                $url_opsi_storage = upload_ke_supabase_storage($_FILES[$file_input_name]['tmp_name'], $path_db_opsi, $_FILES[$file_input_name]['type'] ?? '');
-                $final_opsi_path = $url_opsi_storage ? $url_opsi_storage : $path_db_opsi;
+                // Simpan permanen: Supabase Storage dulu, fallback lokal (dev); kalau gagal, pertahankan gambar lama
+                $final_opsi_path = simpan_gambar_upload($_FILES[$file_input_name]['tmp_name'], $path_db_opsi, $_FILES[$file_input_name]['type'] ?? '');
 
-                @move_uploaded_file($_FILES[$file_input_name]['tmp_name'], "images/" . $path_db_opsi);
-                db_query($koneksi, "UPDATE opsi_produk SET gambar_opsi = '$final_opsi_path' WHERE id_opsi = '$id_opsi'");
+                if ($final_opsi_path) {
+                    db_query($koneksi, "UPDATE opsi_produk SET gambar_opsi = '" . db_escape($koneksi, $final_opsi_path) . "' WHERE id_opsi = '$id_opsi'");
+                } else {
+                    $gambar_warn = true;
+                }
             }
         }
     }
@@ -115,17 +124,24 @@ if (isset($_POST['simpan'])) {
                     $nama_file_opsi = "opsi_paket" . $id . "_" . $nama_opsi_bersih . "_" . $id_opsi_baru . "_" . time() . "." . $ext;
                     $path_db_opsi = "opsi/" . $nama_file_opsi;
                     
-                    $url_opsi_baru = upload_ke_supabase_storage($_FILES['gambar_opsi_baru']['tmp_name'][$index], $path_db_opsi, $_FILES['gambar_opsi_baru']['type'][$index] ?? '');
-                    $final_opsi_baru = $url_opsi_baru ? $url_opsi_baru : $path_db_opsi;
+                    // Simpan permanen: Supabase Storage dulu, fallback lokal (dev); kalau gagal, biarkan gambar kosong
+                    $final_opsi_baru = simpan_gambar_upload($_FILES['gambar_opsi_baru']['tmp_name'][$index], $path_db_opsi, $_FILES['gambar_opsi_baru']['type'][$index] ?? '');
 
-                    @move_uploaded_file($_FILES['gambar_opsi_baru']['tmp_name'][$index], "images/" . $path_db_opsi);
-                    db_query($koneksi, "UPDATE opsi_produk SET gambar_opsi = '$final_opsi_baru' WHERE id_opsi = '$id_opsi_baru'");
+                    if ($final_opsi_baru) {
+                        db_query($koneksi, "UPDATE opsi_produk SET gambar_opsi = '" . db_escape($koneksi, $final_opsi_baru) . "' WHERE id_opsi = '$id_opsi_baru'");
+                    } else {
+                        $gambar_warn = true;
+                    }
                 }
             }
         }
     }
 
-    echo "<script>alert('Perubahan berhasil disimpan! Gambar telah di-rename secara otomatis.'); window.location.href='admin_detail_produk.php?id=$id';</script>";
+    $msg = 'Perubahan berhasil disimpan! Gambar telah di-rename secara otomatis.';
+    if (!empty($gambar_warn)) {
+        $msg .= '\\n\\nPERINGATAN: sebagian gambar GAGAL disimpan permanen (cek SUPABASE_KEY di Vercel / koneksi Supabase Storage). Gambar lama dipertahankan; upload ulang gambar.';
+    }
+    echo "<script>alert(" . json_encode($msg, JSON_UNESCAPED_UNICODE) . "); window.location.href='admin_detail_produk.php?id=$id';</script>";
 }
 
 $query_produk = db_query($koneksi, "SELECT * FROM produk WHERE id_produk = '$id'");
@@ -199,7 +215,7 @@ $query_opsi = db_query($koneksi, "SELECT * FROM opsi_produk WHERE id_produk = '$
                 </div>
                 <div class="input-group">
                     <label>Gambar Utama Saat Ini</label>
-                    <img src="images/<?= htmlspecialchars($produk['gambar_utama']); ?>" class="img-preview">
+                    <img src="<?= htmlspecialchars(get_image_url($produk['gambar_utama'])); ?>" class="img-preview">
                     <div style="margin-top: 10px;">
                         <span style="font-size: 0.85rem; color: #888;">*Abaikan jika tidak ingin mengubah gambar utama</span><br>
                         <input type="file" name="gambar_utama" accept="image/*">
@@ -238,7 +254,7 @@ $query_opsi = db_query($koneksi, "SELECT * FROM opsi_produk WHERE id_produk = '$
                                 </div>
                                 <div style="margin-top: 10px;">
                                     <label style="font-size: 0.85rem;">Ganti Gambar Opsi (Abaikan jika tidak ingin diganti)</label><br>
-                                    <img src="images/<?= htmlspecialchars($opsi['gambar_opsi']); ?>" style="width:50px; height:50px; border-radius:4px; object-fit:cover; margin-bottom:5px; border:1px solid #ddd; display:block;">
+                                    <img src="<?= htmlspecialchars(get_image_url($opsi['gambar_opsi'])); ?>" style="width:50px; height:50px; border-radius:4px; object-fit:cover; margin-bottom:5px; border:1px solid #ddd; display:block;">
                                     <input type="file" name="gambar_opsi_<?= $opsi['id_opsi']; ?>" accept="image/*">
                                 </div>
                             </div>

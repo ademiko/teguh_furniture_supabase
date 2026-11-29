@@ -166,7 +166,7 @@ $dummy_alamat = "Jalan Tenis Meja No. 99, Surakarta";
                     <input type="checkbox" class="custom-checkbox" id="checkProduk" checked>
                     <div class="product-card">
                         <div class="img-placeholder">
-                            <img src="images/<?= htmlspecialchars($produk['gambar_utama']); ?>" alt="<?= htmlspecialchars($produk['nama_produk']); ?>">
+                            <img src="<?= htmlspecialchars(get_image_url($produk['gambar_utama'])); ?>" alt="<?= htmlspecialchars($produk['nama_produk']); ?>">
                         </div>
                         <div class="product-details">
                             <h2><?= htmlspecialchars($produk['nama_produk']); ?></h2>

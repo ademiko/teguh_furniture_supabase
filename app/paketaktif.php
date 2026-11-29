@@ -923,7 +923,7 @@ $link_qr_code = "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data="
             </div>
 
             <div class="product-summary">
-                <img src="images/<?= htmlspecialchars($produk_tampil['gambar_utama']); ?>" alt="Produk">
+                <img src="<?= htmlspecialchars(get_image_url($produk_tampil['gambar_utama'])); ?>" alt="Produk">
                 <div class="product-summary-info">
                     <h4><?= htmlspecialchars($produk_tampil['nama_produk']); ?></h4>
                     <p>Ukuran Lahan: <strong><?= $luas_m2; ?> m²</strong> &bull; Estimasi Biaya: <strong style="color: var(--primary); font-size: 1.05rem;">Rp<?= number_format($total_harga, 0, ',', '.'); ?></strong></p>

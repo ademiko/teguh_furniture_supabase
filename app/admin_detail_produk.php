@@ -4,7 +4,7 @@ require 'koneksi.php';
 
 // === PROTEKSI HALAMAN ADMIN KETAT ===
 if (!isset($_SESSION['login']) || $_SESSION['role'] !== 'admin') {
-    header("Location: login.php");
+    header("Location: index.php");
     exit;
 }
 
@@ -167,7 +167,7 @@ $q_ulasan = db_query($koneksi, "SELECT u.*, us.username FROM ulasan_produk u JOI
         <div class="detail-top">
             <div class="img-section">
                 <div class="main-img">
-                    <img src="images/<?= htmlspecialchars($produk['gambar_utama']); ?>" alt="<?= htmlspecialchars($produk['nama_produk']); ?>">
+                    <img src="<?= htmlspecialchars(get_image_url($produk['gambar_utama'])); ?>" alt="<?= htmlspecialchars($produk['nama_produk']); ?>">
                 </div>
                 
                 <div class="options-wrapper">
@@ -175,7 +175,7 @@ $q_ulasan = db_query($koneksi, "SELECT u.*, us.username FROM ulasan_produk u JOI
                         while($opsi = db_fetch_assoc($query_opsi)) { ?>
                         <div class="option-card">
                             <div class="option-img">
-                                <img src="images/<?= htmlspecialchars($opsi['gambar_opsi']); ?>" alt="<?= htmlspecialchars($opsi['nama_opsi']); ?>">
+                                <img src="<?= htmlspecialchars(get_image_url($opsi['gambar_opsi'])); ?>" alt="<?= htmlspecialchars($opsi['nama_opsi']); ?>">
                             </div>
                             <div class="option-name"><?= htmlspecialchars($opsi['nama_opsi']); ?></div>
                             <div class="option-price">+Rp<?= number_format($opsi['harga_tambahan'], 0, ',', '.'); ?></div>

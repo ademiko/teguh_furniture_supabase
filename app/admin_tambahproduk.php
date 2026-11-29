@@ -4,13 +4,14 @@ require 'koneksi.php';
 
 // === PROTEKSI HALAMAN ADMIN KETAT ===
 if (!isset($_SESSION['login']) || $_SESSION['role'] !== 'admin') {
-    header("Location: login.php");
+    header("Location: index.php");
     exit;
 }
 
-// Pastikan folder khusus produk dan opsi tersedia di dalam folder images
-if (!is_dir('images/produk')) { mkdir('images/produk', 0777, true); }
-if (!is_dir('images/opsi')) { mkdir('images/opsi', 0777, true); }
+// Pastikan folder khusus produk dan opsi tersedia di dalam public/images (hanya berlaku dev lokal; di Vercel read-only diam saja)
+$img_root = __DIR__ . '/../public/images';
+if (!is_dir($img_root . '/produk')) { @mkdir($img_root . '/produk', 0777, true); }
+if (!is_dir($img_root . '/opsi'))   { @mkdir($img_root . '/opsi', 0777, true); }
 
 // === LOGIKA SIMPAN PRODUK BARU ===
 if (isset($_POST['simpan_produk'])) {
@@ -34,15 +35,15 @@ if (isset($_POST['simpan_produk'])) {
         $nama_file_baru = "paket_" . $id_produk_baru . "_" . $nama_bersih . "_" . time() . "." . $ext;
         $path_db = "produk/" . $nama_file_baru; 
 
-        // Upload ke Supabase Storage
-        $url_storage = upload_ke_supabase_storage($_FILES['gambar_utama']['tmp_name'], $path_db, $_FILES['gambar_utama']['type'] ?? '');
-        $final_path = $url_storage ? $url_storage : $path_db;
+        // Simpan permanen: Supabase Storage dulu, fallback lokal (dev), JANGAN simpan path kalau tidak tersimpan
+        $final_path = simpan_gambar_upload($_FILES['gambar_utama']['tmp_name'], $path_db, $_FILES['gambar_utama']['type'] ?? '');
 
-        // Cadangan lokal jika berjalan di localhost
-        @move_uploaded_file($_FILES['gambar_utama']['tmp_name'], "images/" . $path_db);
-        
-        // Update tabel produk untuk memasukkan URL / path gambar
-        db_query($koneksi, "UPDATE produk SET gambar_utama = '$final_path' WHERE id_produk = '$id_produk_baru'");
+        // Hanya isi kolom gambar kalau file benar-benar tersimpan; kalau gagal, biarkan kosong (tampil gambar default) + beri tahu admin
+        if ($final_path) {
+            db_query($koneksi, "UPDATE produk SET gambar_utama = '" . db_escape($koneksi, $final_path) . "' WHERE id_produk = '$id_produk_baru'");
+        } else {
+            $_SESSION['gambar_error'] = 'Gambar utama GAGAL disimpan permanen (cek SUPABASE_KEY di Vercel / koneksi Supabase Storage). Produk tetap dibuat tanpa gambar; upload ulang gambar.';
+        }
     }
 
     // 3. Proses Opsi Tambahan (Looping array)
@@ -62,21 +63,24 @@ if (isset($_POST['simpan_produk'])) {
                     $nama_file_opsi = "opsi_paket" . $id_produk_baru . "_" . $nama_opsi_bersih . "_" . $id_opsi_baru . "_" . time() . "." . $ext_opsi;
                     $path_db_opsi = "opsi/" . $nama_file_opsi;
                     
-                    // Upload ke Supabase Storage
-                    $url_opsi_storage = upload_ke_supabase_storage($_FILES['gambar_opsi']['tmp_name'][$index], $path_db_opsi, $_FILES['gambar_opsi']['type'][$index] ?? '');
-                    $final_opsi_path = $url_opsi_storage ? $url_opsi_storage : $path_db_opsi;
+                    // Simpan permanen: Supabase Storage dulu, fallback lokal (dev), JANGAN simpan path kalau tidak tersimpan
+                    $final_opsi_path = simpan_gambar_upload($_FILES['gambar_opsi']['tmp_name'][$index], $path_db_opsi, $_FILES['gambar_opsi']['type'][$index] ?? '');
 
-                    // Cadangan lokal
-                    @move_uploaded_file($_FILES['gambar_opsi']['tmp_name'][$index], "images/" . $path_db_opsi);
-                    
-                    // Update field gambar di opsi
-                    db_query($koneksi, "UPDATE opsi_produk SET gambar_opsi = '$final_opsi_path' WHERE id_opsi = '$id_opsi_baru'");
+                    // Update field gambar di opsi hanya kalau file benar-benar tersimpan
+                    if ($final_opsi_path) {
+                        db_query($koneksi, "UPDATE opsi_produk SET gambar_opsi = '" . db_escape($koneksi, $final_opsi_path) . "' WHERE id_opsi = '$id_opsi_baru'");
+                    }
                 }
             }
         }
     }
 
-    echo "<script>alert('Yeay! Produk baru berhasil ditambahkan.'); window.location.href='admin_produk.php';</script>";
+    $msg = 'Yeay! Produk baru berhasil ditambahkan.';
+    if (!empty($_SESSION['gambar_error'])) {
+        $msg .= '\\n\\nPERINGATAN: ' . $_SESSION['gambar_error'];
+        $_SESSION['gambar_error'] = null;
+    }
+    echo "<script>alert(" . json_encode($msg, JSON_UNESCAPED_UNICODE) . "); window.location.href='admin_produk.php';</script>";
     exit;
 }
 ?>
