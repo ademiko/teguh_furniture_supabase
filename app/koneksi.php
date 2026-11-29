@@ -160,10 +160,14 @@ function upload_ke_supabase_storage($tmp_path, $destination_path, $mime_type = '
         return false;
     }
 
-    if (empty($mime_type)) {
+    // Utamakan tipe asli dari ISI file (kiriman browser bisa salah/kosong)
+    if (function_exists('finfo_open')) {
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        $mime_type = finfo_file($finfo, $tmp_path);
-        finfo_close($finfo);
+        $deteksi = $finfo ? finfo_file($finfo, $tmp_path) : false;
+        if ($finfo) { finfo_close($finfo); }
+        if ($deteksi && strpos($deteksi, 'image/') === 0) {
+            $mime_type = $deteksi;
+        }
     }
 
     $clean_path = ltrim($destination_path, '/');
@@ -217,6 +221,24 @@ function simpan_gambar_upload($tmp_path, $destination_path, $mime_type = '') {
         return $clean;
     }
     return null;
+}
+
+/**
+ * Cek apakah file upload benar-benar gambar yang bisa ditampilkan browser.
+ * Mengembalikan MIME gambar (mis. 'image/jpeg') atau false jika bukan gambar valid
+ * (contoh: HEIC / file rusak yang hanya diganti ekstensinya jadi .jpg).
+ */
+function deteksi_mime_gambar($tmp_path) {
+    if (!is_file($tmp_path)) { return false; }
+    $boleh = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'image/svg+xml'];
+    $info = @getimagesize($tmp_path);
+    if ($info && !empty($info['mime']) && in_array($info['mime'], $boleh, true)) {
+        return $info['mime'];
+    }
+    // SVG tidak dikenali getimagesize -> cek isi teksnya
+    $awal = strtolower((string)@file_get_contents($tmp_path, false, null, 0, 2048));
+    if (strpos($awal, '<svg') !== false) { return 'image/svg+xml'; }
+    return false;
 }
 
 /**

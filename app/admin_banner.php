@@ -59,8 +59,11 @@ if (isset($_POST['simpan_hero'])) {
         if (in_array($ext, $allowed)) {
             $nama_file = "hero_kursi_" . time() . "." . $ext;
             $dest_path = "banner/" . $nama_file;
-            $uploaded = simpan_gambar_upload($file['tmp_name'], $dest_path, $file['type'] ?? '');
-            if ($uploaded) {
+            $mime_asli = deteksi_mime_gambar($file['tmp_name']);
+            $uploaded = $mime_asli ? simpan_gambar_upload($file['tmp_name'], $dest_path, $mime_asli) : false;
+            if (!$mime_asli) {
+                $pesan_error = "File bukan gambar yang valid / rusak. Simpan ulang sebagai JPG atau PNG lalu unggah lagi.";
+            } elseif ($uploaded) {
                 $gambar_hero_sql = ", gambar_utama = '" . db_escape($koneksi, $uploaded) . "'";
             } else {
                 $pesan_error = "Gagal mengunggah foto produk hero.";
@@ -104,9 +107,12 @@ if (isset($_POST['simpan_banner'])) {
             if (in_array($ext, $allowed)) {
                 $nama_file = "banner_" . $posisi . "_" . time() . "." . $ext;
                 $dest_path = "banner/" . $nama_file;
-                $uploaded = simpan_gambar_upload($file['tmp_name'], $dest_path, $file['type'] ?? '');
+                $mime_asli = deteksi_mime_gambar($file['tmp_name']);
+                $uploaded = $mime_asli ? simpan_gambar_upload($file['tmp_name'], $dest_path, $mime_asli) : false;
                 
-                if ($uploaded) {
+                if (!$mime_asli) {
+                    $pesan_error = "File bukan gambar yang valid / rusak. Simpan ulang sebagai JPG atau PNG lalu unggah lagi.";
+                } elseif ($uploaded) {
                     $gambar_db = $uploaded;
                     $update_gambar = true;
                 } else {
