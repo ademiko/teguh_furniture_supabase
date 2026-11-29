@@ -326,6 +326,7 @@ $count_semua = db_fetch_assoc(db_query($koneksi, "SELECT COUNT(*) as total FROM 
                 <a href="admin_produk.php" class="menu-item active"><i class="fa-solid fa-box-open"></i> Produk</a>
                 <a href="admin_datapesanan.php" class="menu-item"><i class="fa-solid fa-clipboard-list"></i> Data Pesanan</a>
                 <a href="admin_ulasan.php" class="menu-item"><i class="fa-solid fa-star"></i> Ulasan</a>
+                <a href="admin_banner.php" class="menu-item"><i class="fa-solid fa-images"></i> Kelola Banner</a>
             </div>
 
             <a href="admin_tambahproduk.php" class="btn-tambah"><i class="fa-solid fa-plus"></i> Tambah Produk Baru</a>

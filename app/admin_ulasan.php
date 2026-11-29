@@ -91,6 +91,7 @@ $query_ulasan = db_query($koneksi, "SELECT u.*, p.nama_produk, us.username
         <a href="admin_produk.php" class="nav-tab"><i class="fa-solid fa-box"></i> Produk</a>
         <a href="admin_datapesanan.php" class="nav-tab"><i class="fa-solid fa-clipboard-list"></i> Data Pesanan</a>
         <a href="admin_ulasan.php" class="nav-tab active"><i class="fa-solid fa-star"></i> ulasan</a>
+        <a href="admin_banner.php" class="nav-tab"><i class="fa-solid fa-images"></i> Kelola Banner</a>
     </div>
 
     <div class="container">

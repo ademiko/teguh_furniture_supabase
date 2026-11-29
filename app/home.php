@@ -9,10 +9,29 @@ if (!isset($_SESSION['login'])) {
 }
 $is_admin_preview = (isset($_SESSION['role']) && $_SESSION['role'] === 'admin');
 
-// 🔽🔽🔽 TANGKAP KEYWORD PENCARIAN 🔽🔽🔽
+// 🔽🔽🔽 TANGKAP KEYWORD PENCARIAN & FILTER TAB 🔽🔽🔽
 $search_keyword = "";
 if (isset($_GET['cari'])) {
     $search_keyword = db_escape($koneksi, $_GET['cari']);
+}
+
+$tab = isset($_GET['tab']) ? trim($_GET['tab']) : 'all';
+$valid_tabs = ['all', 'latest', 'bestseller', 'featured'];
+if (!in_array($tab, $valid_tabs)) {
+    $tab = 'all';
+}
+
+// 🔽 AMBIL PENGATURAN BANNER DARI DATABASE 🔽
+$banner_list = [
+    'kiri' => ['gambar' => 'images/furniturkiri.png', 'judul' => 'Koleksi Pilihan', 'link_url' => '#koleksi'],
+    'kanan_atas' => ['gambar' => 'images/kananatas.png', 'judul' => 'Furniture Minimalis', 'link_url' => '#koleksi'],
+    'kanan_bawah' => ['gambar' => 'images/kananbawah.png', 'judul' => 'Dekorasi Estetik', 'link_url' => '#koleksi']
+];
+$res_b = db_query($koneksi, "SELECT * FROM pengaturan_banner");
+if ($res_b) {
+    while ($rb = db_fetch_assoc($res_b)) {
+        $banner_list[$rb['posisi']] = $rb;
+    }
 }
 ?>
 
@@ -795,14 +814,25 @@ if (isset($_GET['cari'])) {
 
             <?php if($search_keyword == "") { ?>
             <section class="featured-grid">
+                <?php 
+                    $link_kiri = !empty($banner_list['kiri']['link_url']) ? $banner_list['kiri']['link_url'] : '#koleksi';
+                    $link_kanan_atas = !empty($banner_list['kanan_atas']['link_url']) ? $banner_list['kanan_atas']['link_url'] : '#koleksi';
+                    $link_kanan_bawah = !empty($banner_list['kanan_bawah']['link_url']) ? $banner_list['kanan_bawah']['link_url'] : '#koleksi';
+                ?>
                 <div class="box box-left">
-                    <img src="images/furniturkiri.png" alt="Koleksi Pilihan">
+                    <a href="<?= htmlspecialchars($link_kiri); ?>" style="display:block; width:100%; height:100%;">
+                        <img src="<?= htmlspecialchars(get_image_url($banner_list['kiri']['gambar'])); ?>" alt="<?= htmlspecialchars($banner_list['kiri']['judul']); ?>">
+                    </a>
                 </div>
                 <div class="box">
-                    <img src="images/kananatas.png" alt="Furniture Minimalis">
+                    <a href="<?= htmlspecialchars($link_kanan_atas); ?>" style="display:block; width:100%; height:100%;">
+                        <img src="<?= htmlspecialchars(get_image_url($banner_list['kanan_atas']['gambar'])); ?>" alt="<?= htmlspecialchars($banner_list['kanan_atas']['judul']); ?>">
+                    </a>
                 </div>
                 <div class="box">
-                    <img src="images/kananbawah.png" alt="Dekorasi Estetik">
+                    <a href="<?= htmlspecialchars($link_kanan_bawah); ?>" style="display:block; width:100%; height:100%;">
+                        <img src="<?= htmlspecialchars(get_image_url($banner_list['kanan_bawah']['gambar'])); ?>" alt="<?= htmlspecialchars($banner_list['kanan_bawah']['judul']); ?>">
+                    </a>
                 </div>
             </section>
             <?php } ?>
@@ -815,10 +845,10 @@ if (isset($_GET['cari'])) {
                         <p class="collection-subtitle">Pilihan furnitur terbaik dengan kualitas artisan dan garansi kepuasan</p>
                         
                         <div class="catalog-tabs">
-                            <span class="catalog-tab active">All Products</span>
-                            <span class="catalog-tab">Latest Products</span>
-                            <span class="catalog-tab">Best Sellers</span>
-                            <span class="catalog-tab">Featured Products</span>
+                            <a href="home.php?tab=all#koleksi" class="catalog-tab <?= $tab === 'all' ? 'active' : ''; ?>">All Products</a>
+                            <a href="home.php?tab=latest#koleksi" class="catalog-tab <?= $tab === 'latest' ? 'active' : ''; ?>">Latest Products</a>
+                            <a href="home.php?tab=bestseller#koleksi" class="catalog-tab <?= $tab === 'bestseller' ? 'active' : ''; ?>">Best Sellers</a>
+                            <a href="home.php?tab=featured#koleksi" class="catalog-tab <?= $tab === 'featured' ? 'active' : ''; ?>">Featured Products</a>
                         </div>
                     </div>
                 <?php } ?>
@@ -828,7 +858,15 @@ if (isset($_GET['cari'])) {
                     if ($search_keyword != "") {
                         $query_produk = db_query($koneksi, "SELECT * FROM produk WHERE (COALESCE(status_produk, 'aktif') = 'aktif') AND (nama_produk ILIKE '%$search_keyword%' OR deskripsi_singkat ILIKE '%$search_keyword%') ORDER BY id_produk DESC");
                     } else {
-                        $query_produk = db_query($koneksi, "SELECT * FROM produk WHERE COALESCE(status_produk, 'aktif') = 'aktif' ORDER BY id_produk DESC");
+                        if ($tab === 'latest') {
+                            $query_produk = db_query($koneksi, "SELECT * FROM produk WHERE COALESCE(status_produk, 'aktif') = 'aktif' ORDER BY id_produk DESC");
+                        } elseif ($tab === 'bestseller') {
+                            $query_produk = db_query($koneksi, "SELECT p.*, COUNT(ps.id_pesanan) as total_terjual FROM produk p LEFT JOIN pesanan ps ON p.id_produk = ps.id_produk WHERE COALESCE(p.status_produk, 'aktif') = 'aktif' GROUP BY p.id_produk ORDER BY total_terjual DESC, p.id_produk DESC");
+                        } elseif ($tab === 'featured') {
+                            $query_produk = db_query($koneksi, "SELECT * FROM produk WHERE COALESCE(status_produk, 'aktif') = 'aktif' ORDER BY rating DESC, id_produk DESC");
+                        } else {
+                            $query_produk = db_query($koneksi, "SELECT * FROM produk WHERE COALESCE(status_produk, 'aktif') = 'aktif' ORDER BY id_produk DESC");
+                        }
                     }
                     
                     if (db_num_rows($query_produk) > 0) {
@@ -839,7 +877,6 @@ if (isset($_GET['cari'])) {
                     ?>
                     
                     <a href="detail.php?id=<?= $row['id_produk']; ?>" class="prod-card">
-                        <span class="prod-badge-discount">10% off</span>
                         
                         <div class="prod-img-wrap">
                             <img src="<?= htmlspecialchars(get_image_url($row['gambar_utama'])); ?>" alt="<?= htmlspecialchars($row['nama_produk']); ?>" loading="lazy">

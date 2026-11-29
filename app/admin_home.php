@@ -301,6 +301,7 @@ $q_action_needed = db_query($koneksi, "SELECT * FROM pesanan WHERE status_pesana
             <a href="admin_produk.php" class="menu-item"><i class="fa-solid fa-box-open"></i> Produk</a>
             <a href="admin_datapesanan.php" class="menu-item"><i class="fa-solid fa-clipboard-list"></i> Data Pesanan</a>
             <a href="admin_ulasan.php" class="menu-item"><i class="fa-solid fa-star"></i> Ulasan</a>
+            <a href="admin_banner.php" class="menu-item"><i class="fa-solid fa-images"></i> Kelola Banner</a>
             
             <a href="cetak_laporan.php" target="_blank" class="menu-item" style="margin-left: auto; background-color: #e74c3c; color: white; border: none; box-shadow: 0 2px 5px rgba(231,76,60,0.4);"><i class="fa-solid fa-file-pdf"></i> Download Rekap PDF</a>
             </div>
