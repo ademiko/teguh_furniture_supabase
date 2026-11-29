@@ -9,7 +9,7 @@ if (!isset($_SESSION['login']) || $_SESSION['role'] !== 'user') {
 }
 
 // === AMBIL DATA PRODUK BERDASARKAN ID DI URL ===
-$id_produk = isset($_GET['id']) ? $_GET['id'] : 0;
+$id_produk = isset($_GET['id']) ? intval($_GET['id']) : 0;
 $query_produk = db_query($koneksi, "SELECT * FROM produk WHERE id_produk = '$id_produk'");
 $produk = db_fetch_assoc($query_produk);
 
@@ -24,81 +24,479 @@ if(!$produk) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detail - <?= htmlspecialchars($produk['nama_produk']); ?></title>
+    <title><?= htmlspecialchars($produk['nama_produk']); ?> - Teguh Furniture</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/modern-theme.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="js/page-transitions.js" defer></script>
     <style>
-        /* KODE CSS UTUH TIDAK DIEDIT SAMA SEKALI */
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #e5e5e5; color: #333; overflow-x: hidden; }
-        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
-        .navbar-wrapper { background-color: #e5e5e5; border-bottom: 12px solid #ffffff; position: sticky; top: 0; z-index: 100; }
-        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; max-width: 1150px; margin: 0 auto; }
-        .logo { display: flex; align-items: center; gap: 12px; }
-        .logo a { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; } 
-        .logo img { height: 65px; object-fit: contain; }
-        .logo-text { display: flex; flex-direction: column; line-height: 1.1; }
-        .logo-text .teguh { font-weight: 900; font-size: 1.3rem; color: #000; }
-        .logo-text .furniture { font-weight: 700; font-size: 0.95rem; color: #4b5e2d; }
-        .search-bar { flex: 1; max-width: 500px; margin: 0 30px; position: relative; }
-        .search-bar input { width: 100%; padding: 10px 40px 10px 20px; border-radius: 25px; border: 1px solid #ccc; outline: none; font-size: 1rem; }
-        .search-bar button { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #888; background: none; border: none; font-size: 1rem; cursor: pointer; } 
-        .nav-icons { display: flex; gap: 20px; align-items: center; }
-        .nav-icons i { color: #4b5e2d; font-size: 1.4rem; cursor: pointer; } 
-        .user-info { display: flex; align-items: center; gap: 15px; margin-left: 10px; border-left: 1px solid #ddd; padding-left: 20px; }
-        .user-name { font-size: 0.9rem; font-weight: 600; color: #555; }
-        .btn-logout { color: #e74c3c; text-decoration: none; font-size: 0.9rem; font-weight: bold; }
-        .product-top-section { display: flex; gap: 40px; padding: 40px 0 20px 0; }
-        .product-gallery { width: 350px; }
-        .main-img-box { width: 100%; height: 350px; background-color: #ffffff; border-radius: 12px; margin-bottom: 15px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-        .main-img-box img { width: 100%; height: 100%; object-fit: cover; }
-        .options-container { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 10px; }
-        .option-card { display: flex; flex-direction: column; align-items: center; width: 85px; text-align: center; }
-        .thumb-box { width: 80px; height: 80px; background-color: #ffffff; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 2px solid transparent; transition: 0.3s; margin-bottom: 8px; }
-        .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
-        .option-card:hover .thumb-box { border-color: #4b5e2d; } 
-        .option-label { display: flex; flex-direction: column; align-items: center; cursor: pointer; font-size: 0.8rem; }
-        .option-label input[type="checkbox"] { margin-bottom: 5px; cursor: pointer; width: 16px; height: 16px; accent-color: #4b5e2d; }
-        .opsi-name { font-weight: 700; color: #333; margin-bottom: 3px; line-height: 1.1; }
-        .opsi-price { color: #b58550; font-weight: 800; font-size: 0.75rem; }
-        .product-info { flex: 1; padding-top: 10px; display: flex; flex-direction: column; }
-        .product-info h1 { font-size: 2.2rem; line-height: 1.3; color: #000; font-weight: 800; margin-bottom: 15px; }
-        .rating { font-size: 0.95rem; color: #555; margin-bottom: 15px; display: flex; align-items: center; gap: 5px; }
-        .rating i { color: #f1c40f; }
-        .rating span { color: #888; font-size: 0.85rem; }
-        .price { font-size: 2.4rem; color: #b58550; font-weight: 800; margin-bottom: 20px; }
-        .desc-short { font-size: 1rem; color: #111; font-weight: 600; line-height: 1.5; }
+        body { 
+            background-color: #f7f9f7; 
+            color: #2b332c; 
+            overflow-x: hidden; 
+            margin: 0;
+        }
         
-        .action-buttons { display: flex; justify-content: flex-end; gap: 15px; margin-top: auto; padding-right: 160px; }
-        
-        .btn { padding: 12px 20px; border-radius: 8px; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: 0.3s; border: none; }
-        .btn-calc { background-color: #ffffff; color: #4b5e2d; border: 2px solid #4b5e2d; }
-        .btn-calc:hover { background-color: #f0f0f0; }
-        .btn-cart { background-color: #849673; color: #ffffff; }
-        .btn-cart:hover { background-color: #6d7d5e; }
-        .btn-book { background-color: #384e1b; color: #ffffff; }
-        .btn-book:hover { background-color: #273812; }
-        .full-width-section { width: 100%; background-color: #dcdcdc; border-top: 12px solid #ffffff; padding: 30px 0 80px 0; }
-        .section-heading { font-size: 1.1rem; color: #444; font-weight: 800; margin-bottom: 20px; }
-        .desc-long { font-size: 1rem; color: #333; line-height: 1.8; max-width: 900px; }
+        .container { 
+            max-width: 1180px; 
+            margin: 0 auto; 
+            padding: 0 24px; 
+        }
 
-        /* STYLING POPUP KALKULATOR */
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(3px); }
-        .modal-content { background-color: #fff; width: 90%; max-width: 450px; border-radius: 15px; padding: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); position: relative; animation: slideDown 0.3s ease-out forwards; }
-        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
-        .close-modal { position: absolute; top: 20px; right: 25px; font-size: 1.5rem; color: #888; cursor: pointer; transition: 0.2s; }
-        .close-modal:hover { color: #e74c3c; }
-        .modal-header h3 { font-size: 1.3rem; color: #111; margin-bottom: 5px; font-weight: 800;}
-        .modal-header p { font-size: 0.85rem; color: #666; margin-bottom: 20px; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; font-size: 0.9rem; font-weight: 600; color: #333; margin-bottom: 8px; }
+        /* NAVBAR GLASSMORPHISM */
+        .navbar-wrapper {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 24px;
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .logo a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: inherit;
+        }
+        .logo img {
+            height: 52px;
+            object-fit: contain;
+        }
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+        .logo-text .teguh { font-weight: 800; font-size: 1.25rem; color: #1a2217; }
+        .logo-text .furniture { font-weight: 700; font-size: 0.82rem; color: var(--primary); letter-spacing: 1.5px; }
+
+        .search-bar {
+            flex: 1;
+            max-width: 480px;
+            margin: 0 32px;
+            position: relative;
+        }
+        .search-bar form {
+            display: flex;
+            width: 100%;
+            margin: 0;
+            position: relative;
+        }
+        .search-bar input {
+            width: 100%;
+            padding: 12px 48px 12px 22px;
+            border-radius: 99px;
+            border: 1.5px solid #d9e3db;
+            background: #ffffff;
+            outline: none;
+            font-size: 0.95rem;
+            color: #1f2937;
+        }
+        .search-bar button {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--primary-light);
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-icons { 
+            display: flex; 
+            gap: 16px; 
+            align-items: center; 
+        }
+        .nav-icons a.icon-btn { 
+            color: var(--text-main); 
+            text-decoration: none; 
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #f0f4f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+        } 
+        .nav-icons a.icon-btn i { color: var(--primary); font-size: 1.15rem; }
+        .nav-icons a.icon-btn:hover { background: var(--primary); color: #fff; transform: translateY(-2px); }
+        .nav-icons a.icon-btn:hover i { color: #fff; }
+
+        .user-info { 
+            display: flex; 
+            align-items: center; 
+            gap: 14px; 
+            margin-left: 8px; 
+            border-left: 1.5px solid #e2eae3; 
+            padding-left: 18px; 
+        }
+        .user-name { font-size: 0.92rem; font-weight: 600; color: #3f4d43; }
+        .btn-logout { 
+            color: #dc2626; 
+            text-decoration: none; 
+            font-size: 0.88rem; 
+            font-weight: 700; 
+            background: #fee2e2;
+            padding: 6px 14px;
+            border-radius: 99px;
+        }
+
+        /* BREADCRUMB */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 24px 0 10px 0;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+        .breadcrumb a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        /* PRODUCT DETAIL CARD */
+        .product-top-section { 
+            display: flex; 
+            gap: 48px; 
+            padding: 20px 0 50px 0; 
+            align-items: flex-start;
+        }
+        .product-gallery { 
+            width: 420px; 
+            flex-shrink: 0;
+        }
+        .main-img-box { 
+            width: 100%; 
+            height: 420px; 
+            background-color: #ffffff; 
+            border-radius: 20px; 
+            margin-bottom: 20px; 
+            overflow: hidden; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .main-img-box img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            transition: transform 0.5s ease;
+        }
+        .main-img-box:hover img {
+            transform: scale(1.04);
+        }
+
+        .options-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #2b332c;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .options-container { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 14px; 
+        }
+        .option-card { 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            width: 95px; 
+            text-align: center; 
+            background: #ffffff;
+            padding: 10px 8px;
+            border-radius: 14px;
+            border: 1.5px solid #e5ece6;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .option-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 14px rgba(45, 64, 30, 0.1);
+        }
+        .thumb-box { 
+            width: 70px; 
+            height: 70px; 
+            background-color: #f8faf8; 
+            border-radius: 10px; 
+            overflow: hidden; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            margin-bottom: 8px; 
+        }
+        .thumb-box img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+        }
+        .option-label { 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            cursor: pointer; 
+            font-size: 0.8rem; 
+        }
+        .option-label input[type="checkbox"] { 
+            margin-bottom: 6px; 
+            cursor: pointer; 
+            width: 18px; 
+            height: 18px; 
+            accent-color: var(--primary); 
+        }
+        .opsi-name { 
+            font-weight: 700; 
+            color: #2b332c; 
+            margin-bottom: 2px; 
+            line-height: 1.2; 
+        }
+        .opsi-price { 
+            color: var(--accent); 
+            font-weight: 800; 
+            font-size: 0.78rem; 
+        }
+
+        .product-info { 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+            background: #ffffff;
+            padding: 36px 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .product-info h1 { 
+            font-size: 2.4rem; 
+            line-height: 1.2; 
+            color: #162014; 
+            font-weight: 800; 
+            margin-bottom: 14px; 
+            letter-spacing: -0.5px;
+        }
+        .rating { 
+            font-size: 0.95rem; 
+            color: #4b5563; 
+            margin-bottom: 20px; 
+            display: flex; 
+            align-items: center; 
+            gap: 6px; 
+            background: #fbf8eb;
+            padding: 6px 14px;
+            border-radius: 99px;
+            width: fit-content;
+        }
+        .rating i { color: #f59e0b; }
+        .rating span { color: #6b7280; font-size: 0.85rem; margin-left: 4px; }
+        
+        .price-tag {
+            margin-bottom: 24px;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+        .price { 
+            font-size: 2.5rem; 
+            color: var(--primary); 
+            font-weight: 800; 
+            letter-spacing: -1px;
+        }
+        .price-unit {
+            font-size: 1.1rem; 
+            color: #6b7280;
+            font-weight: 600;
+        }
+        
+        .desc-short { 
+            font-size: 1.05rem; 
+            color: #4b5563; 
+            line-height: 1.7; 
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #eef2ef;
+        }
+        
+        .action-buttons { 
+            display: flex; 
+            gap: 16px; 
+            margin-top: auto; 
+            flex-wrap: wrap;
+        }
+        
+        .btn-calc { 
+            background-color: var(--primary-light); 
+            color: var(--primary); 
+            border: 2px solid var(--primary); 
+            padding: 14px 24px;
+            border-radius: 99px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-calc:hover { 
+            background-color: var(--primary); 
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+        
+        .btn-book { 
+            background-color: var(--primary); 
+            color: #ffffff; 
+            padding: 14px 32px;
+            border-radius: 99px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.25s ease;
+            box-shadow: 0 6px 18px var(--primary-glow);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-book:hover { 
+            background-color: var(--primary-hover); 
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(45, 64, 30, 0.3);
+        }
+
+        /* SECTION TABS / DETAILS */
+        .full-width-section { 
+            width: 100%; 
+            background-color: #ffffff; 
+            border-top: 1px solid #e5eee7; 
+            padding: 50px 0 60px 0; 
+        }
+        .section-heading { 
+            font-size: 1.3rem; 
+            color: #1a2318; 
+            font-weight: 800; 
+            margin-bottom: 20px; 
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .desc-long { 
+            font-size: 1.05rem; 
+            color: #4b5563; 
+            line-height: 1.85; 
+            max-width: 960px; 
+        }
+
+        /* REVIEWS */
+        .review-card {
+            background: #f9faf9; 
+            padding: 24px; 
+            border-radius: 16px; 
+            margin-bottom: 20px; 
+            display: flex; 
+            gap: 20px; 
+            align-items: flex-start; 
+            border: 1px solid #e8ede8;
+            transition: all 0.25s ease;
+        }
+        .review-card:hover {
+            box-shadow: 0 8px 20px rgba(0,0,0,0.04);
+            border-color: #d1ded2;
+        }
+        .review-avatar {
+            font-size: 44px; 
+            color: #9cb0a1;
+        }
+
+        /* MODAL POPUP */
+        .modal-overlay { 
+            display: none; 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(15, 23, 17, 0.6); 
+            z-index: 1000; 
+            align-items: center; 
+            justify-content: center; 
+            backdrop-filter: blur(6px); 
+        }
+        .modal-content { 
+            background-color: #ffffff; 
+            width: 90%; 
+            max-width: 480px; 
+            border-radius: 22px; 
+            padding: 35px; 
+            box-shadow: 0 25px 60px rgba(0,0,0,0.25); 
+            position: relative; 
+            animation: tfFadeScaleIn 0.35s ease-out forwards; 
+        }
+        .close-modal { 
+            position: absolute; 
+            top: 22px; 
+            right: 24px; 
+            font-size: 1.4rem; 
+            color: #9ca3af; 
+            cursor: pointer; 
+            transition: 0.2s; 
+        }
+        .close-modal:hover { color: #ef4444; }
+        .modal-header h3 { font-size: 1.4rem; color: #1a2217; margin-bottom: 6px; font-weight: 800;}
+        .modal-header p { font-size: 0.9rem; color: #6b7280; margin-bottom: 24px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 0.9rem; font-weight: 600; color: #374151; margin-bottom: 8px; }
         .input-group { position: relative; }
-        .input-group input { width: 100%; padding: 12px 15px 12px 15px; border-radius: 8px; border: 1px solid #ccc; font-size: 1rem; outline: none; transition: 0.3s; }
-        .input-group input:focus { border-color: #4b5e2d; box-shadow: 0 0 0 3px rgba(75, 94, 45, 0.1); }
-        .input-group .unit { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #888; font-weight: 600; }
-        .calc-result { background-color: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 25px; border-left: 4px solid #4b5e2d; }
-        .res-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem; color: #444; }
-        .res-row:last-child { margin-bottom: 0; padding-top: 10px; border-top: 1px dashed #ccc; font-weight: 800; font-size: 1.1rem; color: #111; }
-        .res-val { font-weight: 700; color: #b58550; }
+        .input-group input { width: 100%; padding: 13px 60px 13px 16px; border-radius: 12px; border: 1.5px solid #d1d9d4; font-size: 1rem; outline: none; transition: 0.3s; }
+        .input-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(45, 64, 30, 0.12); }
+        .input-group .unit { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #8e9c94; font-weight: 600; font-size: 0.9rem; }
+        .calc-result { background-color: #f7faf7; border-radius: 14px; padding: 22px; margin-top: 25px; border-left: 4px solid var(--primary); border: 1px solid #e3ede4; }
+        .res-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.92rem; color: #4b5563; }
+        .res-row:last-child { margin-bottom: 0; padding-top: 14px; border-top: 1.5px dashed #cbdad0; font-weight: 800; font-size: 1.2rem; color: #1a2217; }
+        .res-val { font-weight: 700; color: var(--primary); }
+
+        @media (max-width: 900px) {
+            .product-top-section { flex-direction: column; }
+            .product-gallery { width: 100%; }
+            .main-img-box { height: 320px; }
+            .product-info { padding: 28px 24px; width: 100%; }
+            .product-info h1 { font-size: 1.9rem; }
+            .price { font-size: 2.1rem; }
+            .action-buttons { justify-content: stretch; }
+            .btn-calc, .btn-book { width: 100%; justify-content: center; }
+        }
     </style>
 </head>
 <body>
@@ -116,8 +514,8 @@ if(!$produk) {
             </div>
             
             <div class="search-bar">
-                <form action="home.php" method="GET" style="margin: 0; display: flex; width: 100%; position: relative;">
-                    <input type="text" name="cari" placeholder="cari furniture impianmu">
+                <form action="home.php" method="GET">
+                    <input type="text" name="cari" placeholder="Cari furniture impianmu...">
                     <button type="submit">
                         <i class="fa-solid fa-magnifying-glass"></i>
                     </button>
@@ -125,34 +523,39 @@ if(!$produk) {
             </div>
             
             <div class="nav-icons">
-                <a href="keranjang.php" style="color: inherit; text-decoration: none;"><i class="fa-solid fa-cart-shopping"></i></a>
-                <a href="chat.php" style="color: inherit; text-decoration: none;"><i class="fa-solid fa-comment-dots"></i></a>
+                <a href="keranjang.php" class="icon-btn" title="Keranjang"><i class="fa-solid fa-cart-shopping"></i></a>
+                <a href="chat.php" class="icon-btn" title="Chat Admin"><i class="fa-solid fa-comment-dots"></i></a>
                 
                 <div class="user-info">
-                    <span class="user-name">Halo, <?php echo htmlspecialchars($_SESSION['username']); ?>!</span>
-                    <a href="logout.php" class="btn-logout">Logout</a>
+                    <span class="user-name">Hai, <?= htmlspecialchars($_SESSION['username']); ?>!</span>
+                    <a href="logout.php" class="btn-logout">Keluar</a>
                 </div>
-                
-                <a href="home.php" style="color: #4b5e2d; font-size: 1.4rem; text-decoration: none; padding-left: 15px; border-left: 1px solid #ddd;" title="Kembali">
-                    <i class="fa-solid fa-arrow-left"></i>
-                </a>
-                </div>
+            </div>
         </nav>
     </div>
 
     <div class="container">
+        <div class="breadcrumb">
+            <a href="home.php"><i class="fa-solid fa-house"></i> Beranda</a>
+            <i class="fa-solid fa-chevron-right" style="font-size: 0.75rem;"></i>
+            <span>Detail Furnitur</span>
+            <i class="fa-solid fa-chevron-right" style="font-size: 0.75rem;"></i>
+            <span style="color: #1a2217; font-weight: 700;"><?= htmlspecialchars($produk['nama_produk']); ?></span>
+        </div>
         
         <form action="otwpesan.php" method="GET">
-            
             <input type="hidden" name="id" value="<?= $id_produk; ?>">
             <input type="hidden" name="luas" id="hiddenLuas" value="1">
             
-            <div class="product-top-section">
+            <div class="product-top-section animate-enter">
                 <div class="product-gallery">
                     <div class="main-img-box">
                         <img src="images/<?= htmlspecialchars($produk['gambar_utama']); ?>" alt="<?= htmlspecialchars($produk['nama_produk']); ?>">
                     </div>
                     
+                    <div class="options-title">
+                        <i class="fa-solid fa-sliders"></i> Opsi Finishing & Tambahan:
+                    </div>
                     <div class="options-container">
                         <?php
                         $query_opsi = db_query($koneksi, "SELECT * FROM opsi_produk WHERE id_produk = '$id_produk'");
@@ -172,13 +575,13 @@ if(!$produk) {
                         <?php 
                             }
                         } else {
-                            echo "<p style='font-size:0.85rem; color:#777; margin-top:10px;'><i>Tidak ada opsi tambahan.</i></p>";
+                            echo "<p style='font-size:0.88rem; color:#8e9c94; margin-top:5px;'><i>Model standar (tidak ada opsi kustom lanjutan).</i></p>";
                         }
                         ?>
                     </div>
                 </div>
 
-                <div class="product-info">
+                <div class="product-info animate-scale-in">
                     <h1><?= htmlspecialchars($produk['nama_produk']); ?></h1>
                     
                     <?php
@@ -192,37 +595,44 @@ if(!$produk) {
                     ?>
 
                     <div class="rating">
-                        <i class="fa-solid fa-star"></i> <?= $avg_rating; ?>/5 <span><?= $total_review; ?> review</span>
+                        <i class="fa-solid fa-star"></i> <?= $avg_rating; ?>/5.0 <span>(<?= $total_review; ?> Ulasan Pelanggan)</span>
                     </div>
 
-                    <div class="price">Rp<?= number_format($produk['harga_dasar'], 0, ',', '.'); ?> <span style="font-size: 1rem; color: #888;">/ m²</span></div>
+                    <div class="price-tag">
+                        <span class="price">Rp<?= number_format($produk['harga_dasar'], 0, ',', '.'); ?></span>
+                        <span class="price-unit">/ meter persegi (m²)</span>
+                    </div>
+                    
                     <div class="desc-short"><?= nl2br(htmlspecialchars($produk['deskripsi_singkat'])); ?></div>
 
                     <div class="action-buttons">
-                        <button type="button" class="btn btn-calc" id="btnBukaKalkulator"><i class="fa-solid fa-calculator"></i> kalkulator harga</button>
-                        <button type="submit" class="btn btn-book">Booking Sekarang</button>
+                        <button type="button" class="btn-calc" id="btnBukaKalkulator">
+                            <i class="fa-solid fa-calculator"></i> Kalkulator Estimasi Luas
+                        </button>
+                        <button type="submit" class="btn-book">
+                            <span>Lanjut Pemesanan</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
                     </div>
                 </div>
             </div>
             
         </form>
-        </div>
+    </div>
 
     <div class="full-width-section">
         <div class="container">
-            <h4 class="section-heading">DESKRIPSI PRODUK</h4>
+            <h4 class="section-heading"><i class="fa-solid fa-file-lines" style="color: var(--primary);"></i> Deskripsi Lengkap Produk</h4>
             <div class="desc-long">
                 <?= nl2br(htmlspecialchars($produk['deskripsi_lengkap'])); ?>
             </div>
         </div>
     </div>
 
-
-    <div class="full-width-section">
+    <div class="full-width-section" style="background-color: #f7f9f7; border-top: 1px solid #edf2ed;">
         <div class="container">
-            <h4 class="section-heading">PENILAIAN PRODUK</h4>
+            <h4 class="section-heading"><i class="fa-solid fa-comments" style="color: var(--primary);"></i> Ulasan & Testimoni Pelanggan</h4>
             <div class="desc-long">
-
                 <?php
                 $query_ulasan = db_query($koneksi, "SELECT u.*, COALESCE(us.username, 'Pengguna Anonim') as username 
                                                         FROM ulasan_produk u 
@@ -234,23 +644,23 @@ if(!$produk) {
                     while ($r = db_fetch_assoc($query_ulasan)) {
                 ?>
                 
-                    <div style="background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 20px; display: flex; gap: 15px; align-items: start; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
-                        <i class="fa-solid fa-user-circle" style="font-size: 45px; color: #ccc;"></i>
+                    <div class="review-card">
+                        <i class="fa-solid fa-circle-user review-avatar"></i>
                         <div style="width: 100%;">
-                            <div style="font-weight: 800; color: #333; font-size: 1.1rem;"><?= htmlspecialchars($r['username']); ?></div>
-                            <div style="color: #f1c40f; margin: 5px 0;">
+                            <div style="font-weight: 800; color: #1a2217; font-size: 1.1rem;"><?= htmlspecialchars($r['username']); ?></div>
+                            <div style="color: #f59e0b; margin: 4px 0 8px 0; font-size: 1.05rem;">
                                 <?php for($i=1; $i<=$r['rating']; $i++) echo '★'; ?>
                             </div>
-                            <div style="color: #444; font-size: 1rem; margin-bottom: 10px; line-height: 1.5;">
+                            <div style="color: #4b5563; font-size: 0.98rem; margin-bottom: 10px; line-height: 1.6;">
                                 <?= htmlspecialchars($r['komentar']); ?>
                             </div>
 
                             <?php if (!empty($r['balasan_admin'])): ?>
-                                <div style="background-color: #f8f9fa; padding: 15px; border-radius: 6px; border-left: 4px solid #4b5e2d; margin-top: 15px;">
-                                    <div style="font-weight: 700; font-size: 0.9rem; color: #4b5e2d; margin-bottom: 5px;">
-                                        <i class="fa-solid fa-store"></i> Respon Penjual:
+                                <div style="background-color: #ffffff; padding: 16px; border-radius: 12px; border-left: 4px solid var(--primary); margin-top: 12px; border: 1px solid #e3ece5;">
+                                    <div style="font-weight: 700; font-size: 0.9rem; color: var(--primary); margin-bottom: 5px;">
+                                        <i class="fa-solid fa-store"></i> Tanggapan Toko:
                                     </div>
-                                    <div style="font-size: 0.95rem; color: #555; line-height: 1.5;">
+                                    <div style="font-size: 0.92rem; color: #4b5563; line-height: 1.6;">
                                         <?= nl2br(htmlspecialchars($r['balasan_admin'])); ?>
                                     </div>
                                 </div>
@@ -260,24 +670,24 @@ if(!$produk) {
                 <?php 
                     }
                 } else {
-                    echo "<i>Belum ada penilaian untuk produk ini.</i>";
+                    echo "<p style='color: #6b7280; font-style: italic;'>Belum ada ulasan untuk produk ini. Jadilah yang pertama memesan dan memberikan ulasan!</p>";
                 }
                 ?>
             </div>
-
         </div>
     </div>
 
+    <!-- MODAL KALKULATOR -->
     <div class="modal-overlay" id="modalKalkulator">
         <div class="modal-content">
             <i class="fa-solid fa-xmark close-modal" id="btnTutupKalkulator"></i>
             <div class="modal-header">
-                <h3>Kalkulator Estimasi</h3>
-                <p>Hitung kebutuhan berdasarkan luas lahan.</p>
+                <h3>Kalkulator Estimasi Luas</h3>
+                <p>Masukkan ukuran ruangan untuk menghitung estimasi biaya presisi.</p>
             </div>
             
             <div class="form-group">
-                <label>Panjang Ruangan (bisa desimal)</label>
+                <label for="inputPanjang">Panjang Ruangan / Furnitur</label>
                 <div class="input-group">
                     <input type="number" id="inputPanjang" step="0.01" placeholder="Contoh: 2.5">
                     <span class="unit">meter</span>
@@ -285,7 +695,7 @@ if(!$produk) {
             </div>
             
             <div class="form-group">
-                <label>Lebar / Tinggi Ruangan</label>
+                <label for="inputLebar">Lebar / Tinggi Ruangan</label>
                 <div class="input-group">
                     <input type="number" id="inputLebar" step="0.01" placeholder="Contoh: 3.2">
                     <span class="unit">meter</span>
@@ -294,7 +704,7 @@ if(!$produk) {
             
             <div class="calc-result">
                 <div class="res-row">
-                    <span>Luas Total</span>
+                    <span>Luas Total Estimasi</span>
                     <span class="res-val" id="resLuas">0.00 m²</span>
                 </div>
                 <div class="res-row">
@@ -302,12 +712,12 @@ if(!$produk) {
                     <span class="res-val" id="resHargaDasar">Rp0</span>
                 </div>
                 <div class="res-row">
-                    <span>Total Opsi (Centang)</span>
+                    <span>Total Opsi Tambahan</span>
                     <span class="res-val" id="resOpsi">Rp0</span>
                 </div>
-                <div class="res-row" style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed #ccc;">
-                    <span style="font-weight: 800; font-size: 1.1rem; color: #111;">Estimasi Total</span>
-                    <span class="res-val" id="resGrandTotal" style="font-size: 1.1rem;">Rp0</span>
+                <div class="res-row">
+                    <span>Estimasi Total Akhir</span>
+                    <span class="res-val" id="resGrandTotal">Rp0</span>
                 </div>
             </div>
         </div>
@@ -327,9 +737,7 @@ if(!$produk) {
         const resOpsi = document.getElementById('resOpsi');
         const resGrandTotal = document.getElementById('resGrandTotal');
         
-        // Target input hidden di HTML Form
         const hiddenLuas = document.getElementById('hiddenLuas');
-        
         const basePrice = <?= $produk['harga_dasar']; ?>;
 
         btnBuka.addEventListener('click', () => {
@@ -367,10 +775,10 @@ if(!$produk) {
                 }
             });
             
-            let hargaDasarTotal = luas * basePrice;
+            let hargaDasarTotal = (luas > 0 ? luas : 1) * basePrice;
             let grandTotal = hargaDasarTotal + totalOpsi;
             
-            resLuas.textContent = luas.toFixed(2) + ' m²';
+            resLuas.textContent = (luas > 0 ? luas.toFixed(2) : '1.00') + ' m²';
             resHargaDasar.textContent = formatRupiah(hargaDasarTotal);
             resOpsi.textContent = formatRupiah(totalOpsi);
             resGrandTotal.textContent = formatRupiah(grandTotal);
@@ -381,7 +789,6 @@ if(!$produk) {
         checkboxes.forEach(cb => {
             cb.addEventListener('change', hitungTotal);
         });
-
     </script>
 </body>
 </html>

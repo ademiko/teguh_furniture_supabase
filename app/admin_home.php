@@ -87,7 +87,10 @@ $q_action_needed = db_query($koneksi, "SELECT * FROM pesanan WHERE status_pesana
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Teguh Furniture - Admin Dashboard</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/modern-theme.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="js/page-transitions.js" defer></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background-color: #f4f6f9; color: #333; }
@@ -161,12 +164,20 @@ $q_action_needed = db_query($koneksi, "SELECT * FROM pesanan WHERE status_pesana
             justify-content: space-between;
             align-items: center;
             border-left: 5px solid #ccc;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
         }
         .card.card-orange { border-color: #e67e22; }
         .card.card-blue { border-color: #3498db; }
         .card.card-green { border-color: #4b5e2d; }
-        .card.card-gold { border-color: #b58550; cursor: pointer; transition: 0.2s; }
-        .card.card-gold:hover { transform: scale(1.02); box-shadow: 0 6px 15px rgba(181, 133, 80, 0.2); }
+        .card.card-gold { border-color: #b58550; }
+        .card.card-gold:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(181, 133, 80, 0.25); }
         
         .card-info h4 { font-size: 0.9rem; color: #888; text-transform: uppercase; margin-bottom: 5px; }
         .card-info h2 { font-size: 2rem; color: #111; font-weight: 900; }
@@ -275,22 +286,26 @@ $q_action_needed = db_query($koneksi, "SELECT * FROM pesanan WHERE status_pesana
             
             <div class="left-col">
                 <div class="stats-cards">
-                    <div class="card card-orange">
+                    <!-- 1. PESANAN BARU (KLIK KE DATA PESANAN FILTER BARU) -->
+                    <a href="admin_datapesanan.php?status=baru" class="card card-orange" title="Klik untuk lihat pesanan baru">
                         <div class="card-info">
                             <h4>Pesanan Baru</h4>
                             <h2><?= $new_orders; ?></h2>
                         </div>
                         <div class="card-icon bg-orange"><i class="fa-solid fa-bell"></i></div>
-                    </div>
-                    <div class="card card-blue">
+                    </a>
+
+                    <!-- 2. TOTAL PESANAN (KLIK KE SEMUA DATA PESANAN) -->
+                    <a href="admin_datapesanan.php" class="card card-blue" title="Klik untuk lihat semua data pesanan">
                         <div class="card-info">
                             <h4>Total Pesanan</h4>
                             <h2><?= $all_orders; ?></h2>
                         </div>
                         <div class="card-icon bg-blue"><i class="fa-solid fa-cart-flatbed"></i></div>
-                    </div>
+                    </a>
                     
-                    <div class="card card-gold" onclick="document.getElementById('modalRincian').style.display='flex'">
+                    <!-- 3. TOTAL PEMASUKAN (KLIK UNTUK BUKA MODAL RINCIAN) -->
+                    <div class="card card-gold" onclick="document.getElementById('modalRincian').style.display='flex'" title="Klik untuk lihat rincian transaksi DP & cicilan">
                         <div class="card-info">
                             <h4>Total Pemasukan</h4>
                             <h2>Rp<?= number_format($revenue, 0, ',', '.'); ?></h2>
@@ -298,13 +313,14 @@ $q_action_needed = db_query($koneksi, "SELECT * FROM pesanan WHERE status_pesana
                         <div class="card-icon bg-gold"><i class="fa-solid fa-wallet"></i></div>
                     </div>
 
-                    <div class="card card-green">
+                    <!-- 4. TOTAL PRODUK (KLIK KE KELOLA PRODUK) -->
+                    <a href="admin_produk.php" class="card card-green" title="Klik untuk kelola katalog produk">
                         <div class="card-info">
                             <h4>Total Produk</h4>
                             <h2><?= $total_products; ?></h2>
                         </div>
                         <div class="card-icon bg-green"><i class="fa-solid fa-couch"></i></div>
-                    </div>
+                    </a>
                 </div>
 
                 <div class="chart-box">

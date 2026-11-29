@@ -2,3 +2,5 @@ public/images/bukti/
 .vercel/
 .env
 .env.local
+
+debug.log

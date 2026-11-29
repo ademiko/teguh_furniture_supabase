@@ -92,7 +92,14 @@ if (isset($_GET['aksi']) && isset($_GET['id'])) {
     }
 }
 
-$query_pesanan = db_query($koneksi, "SELECT * FROM pesanan ORDER BY id_pesanan DESC");
+// Filter Status Pesanan (Semua atau Pesanan Baru/Pending)
+$filter_status = isset($_GET['status']) ? db_escape($koneksi, $_GET['status']) : '';
+$where_sql = "";
+if ($filter_status === 'baru') {
+    $where_sql = "WHERE status_pesanan = 'Sedang Diproses' OR status_pembayaran = 'Menunggu Konfirmasi' OR status_pembayaran = 'Menunggu Konfirmasi Cicilan'";
+}
+
+$query_pesanan = db_query($koneksi, "SELECT * FROM pesanan $where_sql ORDER BY id_pesanan DESC");
 ?>
 
 <!DOCTYPE html>

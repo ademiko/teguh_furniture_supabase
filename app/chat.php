@@ -14,47 +14,169 @@ if (!isset($_SESSION['login']) || $_SESSION['role'] !== 'user') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chatbot Bantuan - Teguh Furniture</title>
+    <title>Bantuan & Konsultasi - Teguh Furniture</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/modern-theme.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="js/page-transitions.js" defer></script>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #e5e5e5; color: #333; overflow-x: hidden; display: flex; flex-direction: column; height: 100vh; }
+        body { 
+            background-color: #f7f9f7; 
+            color: #2b332c; 
+            overflow-x: hidden; 
+            display: flex; 
+            flex-direction: column; 
+            height: 100vh; 
+            margin: 0;
+        }
         
         /* NAVBAR UTAMA */
-        .navbar-wrapper { background-color: #e5e5e5; border-bottom: 12px solid #ffffff; z-index: 100; flex-shrink: 0; }
-        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; max-width: 1150px; margin: 0 auto; }
-        .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
-        .logo img { height: 65px; object-fit: contain; }
+        .navbar-wrapper {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            z-index: 100;
+            flex-shrink: 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+        .navbar { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 14px 24px; 
+            max-width: 1180px; 
+            margin: 0 auto; 
+        }
+        .logo a { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            text-decoration: none; 
+            color: inherit; 
+        }
+        .logo img { height: 52px; object-fit: contain; }
         .logo-text { display: flex; flex-direction: column; line-height: 1.1; }
-        .logo-text .teguh { font-weight: 900; font-size: 1.3rem; color: #000; }
-        .logo-text .furniture { font-weight: 700; font-size: 0.95rem; color: #4b5e2d; }
-        .nav-icons { display: flex; gap: 20px; align-items: center; margin-left: auto; }
-        .nav-icons a { color: inherit; text-decoration: none; }
-        .nav-icons i { color: #4b5e2d; font-size: 1.4rem; cursor: pointer; } 
-        .user-info { display: flex; align-items: center; gap: 15px; margin-left: 10px; border-left: 1px solid #ddd; padding-left: 20px; }
-        .user-name { font-size: 0.9rem; font-weight: 600; color: #555; }
-        .btn-logout { color: #e74c3c; text-decoration: none; font-size: 0.9rem; font-weight: bold; }
+        .logo-text .teguh { font-weight: 800; font-size: 1.25rem; color: #1a2217; }
+        .logo-text .furniture { font-weight: 700; font-size: 0.82rem; color: var(--primary); letter-spacing: 1.5px; }
+
+        .nav-icons { display: flex; gap: 16px; align-items: center; margin-left: auto; }
+        .nav-icons a.icon-btn { color: var(--text-main); text-decoration: none; width: 42px; height: 42px; border-radius: 50%; background: #f0f4f0; display: flex; align-items: center; justify-content: center; transition: all 0.25s ease; } 
+        .nav-icons a.icon-btn i { color: var(--primary); font-size: 1.15rem; }
+        .nav-icons a.icon-btn:hover { background: var(--primary); color: #fff; transform: translateY(-2px); }
+        .nav-icons a.icon-btn:hover i { color: #fff; }
+
+        .user-info { display: flex; align-items: center; gap: 14px; margin-left: 8px; border-left: 1.5px solid #e2eae3; padding-left: 18px; }
+        .user-name { font-size: 0.92rem; font-weight: 600; color: #3f4d43; }
+        .btn-logout { color: #dc2626; text-decoration: none; font-size: 0.88rem; font-weight: 700; background: #fee2e2; padding: 6px 14px; border-radius: 99px; }
 
         /* AREA CHAT */
-        .chat-container { flex: 1; max-width: 800px; width: 100%; margin: 20px auto; background: #fff; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden; }
-        .chat-header { background: #4b5e2d; color: #fff; padding: 20px; display: flex; align-items: center; gap: 15px; }
-        .chat-header i { font-size: 2rem; }
-        .chat-header-text h2 { font-size: 1.2rem; margin-bottom: 3px; }
-        .chat-header-text p { font-size: 0.85rem; opacity: 0.8; }
+        .chat-container { 
+            flex: 1; 
+            max-width: 860px; 
+            width: 100%; 
+            margin: 24px auto; 
+            background: #ffffff; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06); 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden; 
+            border: 1px solid #edf2ed;
+        }
+        .chat-header { 
+            background: linear-gradient(135deg, #1c2714 0%, #2d401e 100%); 
+            color: #ffffff; 
+            padding: 20px 28px; 
+            display: flex; 
+            align-items: center; 
+            gap: 16px; 
+        }
+        .chat-header i { font-size: 2rem; color: #b5cfa5; }
+        .chat-header-text h2 { font-size: 1.25rem; font-weight: 800; margin: 0 0 3px 0; }
+        .chat-header-text p { font-size: 0.85rem; color: #d0e0c8; margin: 0; display: flex; align-items: center; gap: 6px; }
+        .online-dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; display: inline-block; }
         
-        .chat-box { flex: 1; padding: 20px; overflow-y: auto; background-color: #f9f9f9; display: flex; flex-direction: column; gap: 15px; }
+        .chat-box { 
+            flex: 1; 
+            padding: 24px; 
+            overflow-y: auto; 
+            background-color: #f8faf8; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 16px; 
+        }
         
-        .message { max-width: 75%; padding: 12px 16px; border-radius: 15px; font-size: 0.95rem; line-height: 1.4; position: relative; animation: fadeIn 0.3s ease-in-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .message { 
+            max-width: 75%; 
+            padding: 14px 18px; 
+            border-radius: 18px; 
+            font-size: 0.95rem; 
+            line-height: 1.5; 
+            position: relative; 
+            animation: tfFadeScaleIn 0.3s ease-out; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
         
-        .msg-bot { background-color: #e5e5e5; color: #333; align-self: flex-start; border-bottom-left-radius: 0; }
-        .msg-user { background-color: #4b5e2d; color: #fff; align-self: flex-end; border-bottom-right-radius: 0; }
+        .msg-bot { 
+            background-color: #ffffff; 
+            color: #1f2937; 
+            align-self: flex-start; 
+            border-bottom-left-radius: 4px; 
+            border: 1px solid #e5eee7;
+        }
+        .msg-user { 
+            background-color: var(--primary); 
+            color: #ffffff; 
+            align-self: flex-end; 
+            border-bottom-right-radius: 4px; 
+        }
         
-        .chat-input-area { padding: 15px 20px; background: #fff; border-top: 1px solid #eee; display: flex; gap: 10px; align-items: center; }
-        .chat-input-area input { flex: 1; padding: 12px 20px; border: 1px solid #ccc; border-radius: 25px; outline: none; font-size: 1rem; transition: 0.3s; }
-        .chat-input-area input:focus { border-color: #4b5e2d; }
-        .btn-send { background: #4b5e2d; color: #fff; border: none; width: 45px; height: 45px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 1.1rem; transition: 0.2s; }
-        .btn-send:hover { background: #384e1b; }
+        .chat-input-area { 
+            padding: 16px 24px; 
+            background: #ffffff; 
+            border-top: 1px solid #edf2ed; 
+            display: flex; 
+            gap: 12px; 
+            align-items: center; 
+        }
+        .chat-input-area input { 
+            flex: 1; 
+            padding: 14px 22px; 
+            border: 1.5px solid #d9e3db; 
+            border-radius: 99px; 
+            outline: none; 
+            font-size: 0.98rem; 
+            transition: 0.25s; 
+        }
+        .chat-input-area input:focus { 
+            border-color: var(--primary); 
+            box-shadow: 0 0 0 4px rgba(45, 64, 30, 0.1); 
+        }
+        .btn-send { 
+            background: var(--primary); 
+            color: #ffffff; 
+            border: none; 
+            width: 48px; 
+            height: 48px; 
+            border-radius: 50%; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            cursor: pointer; 
+            font-size: 1.15rem; 
+            transition: all 0.25s ease; 
+            box-shadow: 0 4px 12px var(--primary-glow);
+        }
+        .btn-send:hover { 
+            background: var(--primary-hover); 
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .chat-container { margin: 10px; border-radius: 14px; }
+            .message { max-width: 85%; }
+        }
     </style>
 </head>
 <body>
@@ -62,7 +184,7 @@ if (!isset($_SESSION['login']) || $_SESSION['role'] !== 'user') {
     <div class="navbar-wrapper">
         <nav class="navbar">
             <div class="logo">
-                <a href="home.php" style="text-decoration: none; display: flex; align-items: center; gap: 12px; color: inherit;">
+                <a href="home.php">
                     <img src="images/logo.png" alt="Teguh Furniture">
                     <div class="logo-text">
                         <span class="teguh">TEGUH</span>
@@ -72,41 +194,37 @@ if (!isset($_SESSION['login']) || $_SESSION['role'] !== 'user') {
             </div>
             
             <div class="nav-icons">
-                <a href="keranjang.php"><i class="fa-solid fa-cart-shopping"></i></a>
-                <a href="chat.php"><i class="fa-solid fa-comment-dots" style="color: #8c653a;"></i></a> 
+                <a href="keranjang.php" class="icon-btn" title="Keranjang"><i class="fa-solid fa-cart-shopping"></i></a>
+                <a href="home.php" class="icon-btn" title="Beranda"><i class="fa-solid fa-house"></i></a>
                 
                 <div class="user-info">
-                    <span class="user-name">Halo, <?php echo htmlspecialchars($_SESSION['username']); ?>!</span>
-                    <a href="logout.php" class="btn-logout">Logout</a>
+                    <span class="user-name">Hai, <?= htmlspecialchars($_SESSION['username']); ?>!</span>
+                    <a href="logout.php" class="btn-logout">Keluar</a>
                 </div>
-                
-                <a href="home.php" style="color: #4b5e2d; font-size: 1.4rem; text-decoration: none; padding-left: 15px; border-left: 1px solid #ddd;" title="Kembali">
-                    <i class="fa-solid fa-arrow-left"></i>
-                </a>
-                </div>
+            </div>
         </nav>
     </div>
 
-    <div class="chat-container">
+    <div class="chat-container animate-enter">
         <div class="chat-header">
             <i class="fa-solid fa-robot"></i>
             <div class="chat-header-text">
                 <h2>Asisten Teguh Furniture</h2>
-                <p>Online - Siap membantu Anda</p>
+                <p><span class="online-dot"></span> Online & Siap Menjawab Pertanyaan Anda</p>
             </div>
         </div>
         
         <div class="chat-box" id="chatBox">
             <div class="message msg-bot">
-                Halo, <strong><?php echo htmlspecialchars($_SESSION['username']); ?></strong>! 👋<br><br>
-                Selamat datang di layanan bantuan otomatis Teguh Furniture. Ada yang bisa saya bantu hari ini?<br><br>
-                <em>Coba ketik kata kunci seperti: <b>pesan</b>, <b>ukuran</b>, <b>keranjang</b>, <b>dp</b>, <b>cicil</b>, <b>status</b>, atau <b>ulasan</b>.</em>
+                Halo, <strong><?= htmlspecialchars($_SESSION['username']); ?></strong>! 👋<br><br>
+                Selamat datang di layanan konsultasi interaktif Teguh Furniture. Ada yang dapat kami bantu seputar furnitur, estimasi luas, atau pemesanan hari ini?<br><br>
+                <em>Silakan ketik pertanyaan Anda, atau gunakan kata kunci seperti: <b>pesan</b>, <b>kalkulator</b>, <b>dp</b>, <b>status</b>, atau <b>keranjang</b>.</em>
             </div>
         </div>
         
         <div class="chat-input-area">
-            <input type="text" id="userInput" placeholder="Ketik pertanyaan Anda di sini..." autocomplete="off">
-            <button class="btn-send" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+            <input type="text" id="userInput" placeholder="Tulis pertanyaan Anda seputar pesanan atau produk di sini..." autocomplete="off">
+            <button class="btn-send" onclick="sendMessage()" title="Kirim"><i class="fa-solid fa-paper-plane"></i></button>
         </div>
     </div>
 
@@ -125,15 +243,13 @@ if (!isset($_SESSION['login']) || $_SESSION['role'] !== 'user') {
             let text = userInput.value.trim();
             if (text === "") return;
 
-            // Tampilkan Pesan User
             appendMessage(text, "msg-user");
             userInput.value = "";
 
-            // Simulasi Bot Sedang Mengetik
             setTimeout(() => {
                 let botReply = getBotResponse(text.toLowerCase());
                 appendMessage(botReply, "msg-bot");
-            }, 600);
+            }, 500);
         }
 
         function appendMessage(text, className) {
@@ -144,62 +260,24 @@ if (!isset($_SESSION['login']) || $_SESSION['role'] !== 'user') {
             chatBox.scrollTop = chatBox.scrollHeight;
         }
 
-        // ==========================================
-        // OTAK BOT: DICTIONARY KEYWORD DIPERLENGKAP
-        // ==========================================
         function getBotResponse(input) {
-            // 1. Seputar Pemesanan & Kalkulator Ukuran
             if (input.includes("kalkulator") || input.includes("ukuran") || input.includes("custom") || input.includes("opsi") || input.includes("harga")) {
-                return "Kalkulator harga di halaman produk berfungsi untuk memberi estimasi biaya berdasarkan luas (panjang x lebar) dan opsi tambahan (seperti laci/kaca). Harga akhir akan dikonfirmasi oleh admin setelah Anda checkout.";
+                return "Kalkulator estimasi di halaman detail produk dapat menghitung biaya berdasarkan luas (panjang x lebar) dan pilihan variasi finishing tambahan yang Anda pilih secara real-time.";
             }
             else if (input.includes("pesan") || input.includes("beli") || input.includes("order") || input.includes("cara")) {
-                return "Untuk memesan, buka halaman Home, pilih produk, isi estimasi ukuran di Kalkulator Harga, lalu klik <b>Booking Sekarang</b> (langsung bayar) atau masukkan ke <b>Keranjang</b> (jika ingin membeli banyak sekaligus).";
+                return "Untuk memesan, buka halaman Koleksi, pilih furnitur impian Anda, tentukan ukuran luas, lalu klik <b>Lanjut Pemesanan</b> atau masukkan terlebih dahulu ke keranjang belanja Anda.";
             } 
-            
-            // 2. Seputar Keranjang
             else if (input.includes("keranjang") || input.includes("hapus") || input.includes("banyak")) {
-                return "Anda bisa memasukkan banyak produk ke keranjang dan checkout sekaligus. Jika ada barang yang ingin dibatalkan, tekan ikon tempat sampah berwarna merah di halaman Keranjang sebelum checkout.";
+                return "Anda dapat menampung beberapa furnitur di menu <b>Keranjang Belanja</b>. Centang item yang ingin di-checkout, dan sistem akan mengumpulkan pesanan secara praktis sekaligus.";
             }
-
-            // 3. Seputar Pembayaran (DP, Rekening, E-Wallet)
-            else if (input.includes("rekening") || input.includes("tf") || input.includes("transfer") || input.includes("dana") || input.includes("gopay") || input.includes("ovo")) {
-                return "Pembayaran DP atau cicilan ditransfer ke <b>Bank BCA No. Rek: 1234 5678 90 A/N: Teguh Furniture</b>. Saat ini kami hanya menerima transfer bank, namun Anda tetap bisa mentransfer dari E-Wallet (Dana, OVO, Gopay) ke rekening BCA tersebut.";
+            else if (input.includes("dp") || input.includes("uang muka") || input.includes("bayar") || input.includes("transfer")) {
+                return "Setelah pesanan Anda diverifikasi toko, Anda dapat mentransfer DP ke rekening BCA resmi kami dan mengunggah bukti struk transfer di menu <b>Pesanan Saya</b>.";
             }
-            else if (input.includes("dp") || input.includes("bayar") || input.includes("bukti") || input.includes("upload")) {
-                return "Pembayaran DP dilakukan di halaman <b>Pesanan Saya</b>. Klik tombol <b>Info Pembayaran / Kirim DP</b> pada pesanan Anda, masukkan nomor WhatsApp, lalu unggah foto bukti transfer/struk.";
+            else if (input.includes("status") || input.includes("resi") || input.includes("proses") || input.includes("lacak")) {
+                return "Seluruh riwayat status seperti <i>Sedang Diproses</i>, <i>Disetujui</i>, hingga pelunasan dapat Anda pantau setiap saat secara transparan di halaman <b>Pesanan Saya</b>.";
             }
-
-            // 4. Seputar Cicilan & Pelunasan
-            else if (input.includes("cicil") || input.includes("lunas") || input.includes("sisa") || input.includes("tagihan")) {
-                return "Untuk melunasi sisa tagihan secara dicicil, masuk ke menu <b>Pesanan Saya</b>, klik <b>Info Detail</b> pada pesanan yang sudah DP, masukkan nominal yang ingin dibayar, dan upload buktinya di form <b>Upload Bukti Cicilan</b>.";
-            }
-
-            // 5. Seputar Status Pesanan & Verifikasi
-            else if (input.includes("status") || input.includes("proses") || input.includes("verifikasi") || input.includes("menunggu") || input.includes("acc")) {
-                return "Status <b>'Sedang Diproses'</b> berarti pesanan baru masuk dan menunggu persetujuan admin. Jika statusnya <b>'Menunggu Konfirmasi'</b>, berarti bukti transfer Anda sudah masuk dan sedang dicek keabsahannya oleh admin.";
-            }
-
-            // 6. Seputar Ulasan & Rating
-            else if (input.includes("ulasan") || input.includes("rating") || input.includes("bintang") || input.includes("nilai") || input.includes("review")) {
-                return "Anda hanya bisa memberikan rating dan ulasan jika pesanan Anda sudah berstatus <b>Selesai</b> (lunas dan barang dikonfirmasi selesai oleh admin). Tombol <b>Beri Ulasan</b> akan otomatis muncul di halaman detail pesanan tersebut.";
-            }
-
-            // 7. Kontak Admin
-            else if (input.includes("admin") || input.includes("kontak") || input.includes("hubungi") || input.includes("whatsapp")) {
-                return "Jika Anda butuh bantuan teknis lebih lanjut, silakan hubungi admin kami melalui WhatsApp (jam kerja) atau datang langsung ke workshop Teguh Furniture di Kebumen.";
-            }
-
-            // 8. Sapaan Ramah
-            else if (input.includes("halo") || input.includes("hai") || input.includes("hi") || input.includes("pagi") || input.includes("siang") || input.includes("sore") || input.includes("malam")) {
-                return "Halo! Ada yang bisa saya bantu terkait cara penggunaan aplikasi Teguh Furniture?";
-            }
-            else if (input.includes("terima kasih") || input.includes("thanks") || input.includes("makasih") || input.includes("oke") || input.includes("ok")) {
-                return "Sama-sama! Jangan ragu untuk bertanya lagi jika Anda butuh bantuan. Selamat berbelanja! 😊";
-            }
-
-            // 9. Jika Bot Tidak Mengerti
             else {
-                return "Maaf, saya kurang mengerti maksud Anda. Silakan coba gunakan kata kunci yang lebih singkat, misalnya: <b>pesan</b>, <b>ukuran</b>, <b>keranjang</b>, <b>dp</b>, <b>cicil</b>, <b>status</b>, atau <b>ulasan</b>.";
+                return "Terima kasih atas pertanyaannya! Tim admin kami akan segera membantu Anda lebih detail jika Anda membutuhkan pesanan khusus kayu kustom atau konsultasi proyek interior.";
             }
         }
     </script>

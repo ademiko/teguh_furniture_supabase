@@ -2,6 +2,7 @@
 // === KODE LOGIKA PHP DIMULAI DI SINI ===
 require 'koneksi.php';
 
+$error_msg = "";
 if (isset($_POST['register'])) {
     $email = $_POST['email'];
     $username = $_POST['username'];
@@ -11,21 +12,15 @@ if (isset($_POST['register'])) {
 
     // Cek password sama atau tidak
     if ($password !== $password_conf) {
-        echo "<script>alert('Password tidak cocok!');</script>";
+        $error_msg = "Konfirmasi kata sandi tidak cocok. Mohon ulangi.";
     } else {
-        
         // Cek apakah email sudah ada di database
         $cek_email = db_query($koneksi, "SELECT email FROM users WHERE email = '$email'");
         
         if (db_num_rows($cek_email) > 0) {
-            // Jika email sudah terdaftar, keluarkan peringatan rapi dan batalkan proses
-            echo "<script>
-                    alert('Oops! Email tersebut sudah terdaftar bro. Silakan gunakan email lain atau langsung Login.'); 
-                    window.location.href='register.php';
-                  </script>";
+            $error_msg = "Email tersebut sudah terdaftar. Silakan gunakan email lain atau langsung Masuk.";
         } else {
-
-            // Tentukan Role (Pangkat)
+            // Tentukan Role
             $role = 'user';
             if ($referral_code === 'TOKOKU') {
                 $role = 'admin';
@@ -38,18 +33,14 @@ if (isset($_POST['register'])) {
             $query = "INSERT INTO users (username, email, password, role) VALUES ('$username', '$email', '$password_hashed', '$role')";
             
             if (db_query($koneksi, $query)) {
-                // 🔽🔽🔽 KODE DIEDIT: Langsung pindah ke login.php secara instan tanpa pop-up 🔽🔽🔽
-                header("Location: index.php");
+                header("Location: index.php?registered=success");
                 exit;
-                // 🔼🔼🔼 BATAS KODE DIEDIT 🔼🔼🔼
             } else {
-                echo "<script>alert('Gagal registrasi, terjadi kesalahan sistem!');</script>";
+                $error_msg = "Gagal mendaftar akun, terjadi kendala pada sistem.";
             }
-            
-        } // Penutup dari pengecekan email
+        }
     }
 }
-// === BATAS KODE LOGIKA PHP ===
 ?>
 
 <!DOCTYPE html>
@@ -57,74 +48,300 @@ if (isset($_POST['register'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teguh Furniture - Sign Up</title>
+    <title>Teguh Furniture - Buat Akun Baru</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/modern-theme.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="js/page-transitions.js" defer></script>
     <style>
-        /* === KODE CSS DESAIN === */
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #e2e2e2; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; position: relative; }
-        .floor { position: absolute; bottom: 0; left: 0; width: 100%; height: 20vh; background-color: #ffffff; z-index: -1; }
-        .container { display: flex; width: 100%; max-width: 1100px; min-height: 100vh; margin: 0 auto; align-items: center; justify-content: space-between; padding: 0 40px; position: relative; z-index: 1; }
-        .left-panel { flex: 1; max-width: 500px; z-index: 10; transform: translateY(-20px); }
-        .left-panel h1 { font-size: 2.1rem; color: #000; line-height: 1.2; margin-bottom: 20px; font-weight: 500; }
-        .left-panel h1 strong { font-weight: 700; }
-        .signup-card { background-color: #ffffff; border-radius: 15px; padding: 25px 35px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.03); }
-        .input-wrapper { margin-bottom: 14px; display: flex; flex-direction: column; }
-        .input-wrapper label { font-weight: 700; font-size: 0.9rem; color: #333; margin-bottom: 5px; text-transform: capitalize; }
-        .input-wrapper input { border: none; border-bottom: 2px solid #b0b0b0; padding: 5px 0; font-size: 1rem; background: transparent; transition: 0.3s; }
-        .input-wrapper input:focus { outline: none; border-bottom: 2px solid #000; }
-        .btn-submit { background-color: #dcdcdc; color: #000; border: none; border-radius: 12px; padding: 10px 0; width: 140px; font-size: 1rem; font-weight: 700; cursor: pointer; display: block; margin: 20px auto 0 auto; transition: 0.3s; }
-        .btn-submit:hover { background-color: #c4c4c4; }
-        .visual-section { flex: 1; position: relative; height: 600px; }
-        .img-kursi { position: absolute; bottom: -30px; right: 140px; width: 420px; z-index: 3; transform: scaleX(-1); }
-        .img-pohon { position: absolute; bottom: -30px; right: 0px; width: 180px; z-index: 2; }
+        body { 
+            background: linear-gradient(135deg, #f1f5f2 0%, #e2e8e3 100%);
+            min-height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden; 
+            position: relative; 
+            margin: 0;
+            padding: 30px 20px;
+        }
+
+        .ambient-glow {
+            position: absolute;
+            width: 480px;
+            height: 480px;
+            background: radial-gradient(circle, rgba(75, 94, 45, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
+            border-radius: 50%;
+            top: 5%;
+            left: 5%;
+            z-index: 0;
+            pointer-events: none;
+            filter: blur(40px);
+        }
         
+        .floor { 
+            position: absolute; 
+            bottom: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 25vh; 
+            background: linear-gradient(to top, #ffffff, rgba(255, 255, 255, 0.7)); 
+            z-index: 0; 
+            border-top: 1px solid rgba(255, 255, 255, 0.8);
+        }
+        
+        .container { 
+            display: flex; 
+            width: 100%; 
+            max-width: 1100px; 
+            min-height: 85vh; 
+            margin: 0 auto; 
+            align-items: center; 
+            justify-content: space-between; 
+            gap: 40px;
+            position: relative; 
+            z-index: 2; 
+        }
+        
+        .left-panel { 
+            flex: 1; 
+            max-width: 480px; 
+            z-index: 3; 
+        }
+        
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #e4ece0;
+            color: var(--primary);
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .left-panel h1 { 
+            font-size: 2.3rem; 
+            color: #1a1e1b; 
+            line-height: 1.25; 
+            margin-bottom: 22px; 
+            font-weight: 700; 
+        }
+        .left-panel h1 span {
+            color: var(--primary);
+        }
+        
+        .signup-card { 
+            background: rgba(255, 255, 255, 0.92); 
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 20px; 
+            padding: 32px 36px; 
+            width: 100%; 
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .alert-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #fecaca;
+        }
+
+        .input-wrapper { 
+            margin-bottom: 14px; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        .input-wrapper label { 
+            font-weight: 600; 
+            font-size: 0.88rem; 
+            color: #374151; 
+            margin-bottom: 6px; 
+        }
+        .input-inner {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-inner i {
+            position: absolute;
+            left: 14px;
+            color: #8e9c94;
+            font-size: 0.95rem;
+            pointer-events: none;
+        }
+        .input-inner input { 
+            width: 100%;
+            border: 1.5px solid #d1d9d4; 
+            border-radius: 12px;
+            padding: 10px 14px 10px 40px; 
+            font-size: 0.95rem; 
+            background: #ffffff; 
+            color: #1f2937;
+            transition: all 0.25s ease;
+        }
+        .input-inner input:focus { 
+            outline: none; 
+            border-color: var(--primary); 
+            box-shadow: 0 0 0 4px rgba(45, 64, 30, 0.12);
+        }
+
+        .btn-submit { 
+            width: 100%;
+            padding: 13px 20px;
+            font-size: 1.02rem;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #4b5563;
+        }
+        .login-link a {
+            color: var(--primary);
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .visual-section { 
+            flex: 1.2; 
+            position: relative; 
+            height: 520px; 
+            z-index: 5; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .img-kursi { 
+            position: absolute; 
+            bottom: -20px; 
+            right: 50px; 
+            width: 460px; 
+            z-index: 3; 
+            transform: scaleX(-1); 
+            filter: drop-shadow(0 25px 35px rgba(0, 0, 0, 0.15));
+            transition: transform 0.4s ease;
+        }
+        .img-pohon { 
+            position: absolute; 
+            bottom: -20px; 
+            right: -50px; 
+            width: 220px; 
+            z-index: 2; 
+            filter: drop-shadow(0 15px 20px rgba(0, 0, 0, 0.1));
+        }
+        .visual-section:hover .img-kursi {
+            transform: scaleX(-1) translateY(-6px);
+        }
+
         @media (max-width: 1024px) {
             .floor { height: 15vh; }
-            .container { flex-direction: column; justify-content: flex-start; padding: 50px 20px; height: auto; }
-            .left-panel { width: 100%; max-width: 100%; margin-bottom: 60px; transform: translateY(0); }
-            .left-panel h1 { text-align: center; font-size: 2rem; }
-            .signup-card { max-width: 450px; margin: 0 auto; }
-            .visual-section { width: 100%; height: 400px; }
-            .img-kursi { right: 50%; transform: translateX(45%) scaleX(-1); width: 340px; bottom: 0; }
-            .img-pohon { right: 50%; transform: translateX(180px); width: 140px; bottom: 0; }
+            .container { flex-direction: column; justify-content: flex-start; padding: 20px 10px; min-height: auto; }
+            .left-panel { width: 100%; max-width: 480px; margin-bottom: 40px; }
+            .left-panel h1 { text-align: center; font-size: 1.9rem; }
+            .brand-badge { margin: 0 auto 14px auto; display: table; }
+            .visual-section { width: 100%; height: 320px; }
+            .img-kursi { right: 50%; transform: translateX(50%) scaleX(-1); width: 320px; bottom: 0; }
+            .img-pohon { right: 50%; transform: translateX(150px); width: 130px; bottom: 0; }
+            .visual-section:hover .img-kursi { transform: translateX(50%) scaleX(-1) translateY(-4px); }
         }
     </style>
 </head>
 <body>
+    <div class="ambient-glow"></div>
     <div class="floor"></div>
     <div class="container">
-        <div class="left-panel">
-            <h1>wellcome<br>Sign Up to continue to<br><strong>Teguh Furniture</strong></h1>
+        <div class="left-panel animate-enter">
+            <div class="brand-badge">
+                <i class="fa-solid fa-user-plus"></i> Gabung Bersama Kami
+            </div>
+            <h1>Daftar Akun Baru di<br><span>Teguh Furniture</span></h1>
             
             <div class="signup-card">
+                <?php if (!empty($error_msg)): ?>
+                    <div class="alert-error">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span><?= htmlspecialchars($error_msg); ?></span>
+                    </div>
+                <?php endif; ?>
+
                 <form action="register.php" method="POST">
                     <div class="input-wrapper">
-                        <label>Email</label>
-                        <input type="email" name="email" required>
+                        <label for="email">Alamat Email</label>
+                        <div class="input-inner">
+                            <i class="fa-regular fa-envelope"></i>
+                            <input type="email" id="email" name="email" placeholder="nama@email.com" required autocomplete="email">
+                        </div>
                     </div>
+                    
                     <div class="input-wrapper">
-                        <label>user name</label>
-                        <input type="text" name="username" required>
+                        <label for="username">Nama Pengguna (Username)</label>
+                        <div class="input-inner">
+                            <i class="fa-regular fa-user"></i>
+                            <input type="text" id="username" name="username" placeholder="johndoe" required>
+                        </div>
                     </div>
+                    
                     <div class="input-wrapper">
-                        <label>password</label>
-                        <input type="password" name="password" required>
+                        <label for="password">Kata Sandi</label>
+                        <div class="input-inner">
+                            <i class="fa-solid fa-lock"></i>
+                            <input type="password" id="password" name="password" placeholder="Minimal 6 karakter" required>
+                        </div>
                     </div>
+                    
                     <div class="input-wrapper">
-                        <label>Ulangi Password</label>
-                        <input type="password" name="password_confirmation" required>
+                        <label for="password_confirmation">Ulangi Kata Sandi</label>
+                        <div class="input-inner">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <input type="password" id="password_confirmation" name="password_confirmation" placeholder="Ulangi kata sandi" required>
+                        </div>
                     </div>
+                    
                     <div class="input-wrapper">
-                        <label>Kode Referal (Opsional)</label>
-                        <input type="text" name="referral_code" placeholder="Kosongkan jika pelanggan biasa">
+                        <label for="referral_code">Kode Referral (Opsional)</label>
+                        <div class="input-inner">
+                            <i class="fa-solid fa-ticket"></i>
+                            <input type="text" id="referral_code" name="referral_code" placeholder="Kosongkan jika pembeli biasa">
+                        </div>
                     </div>
-                    <button type="submit" name="register" class="btn-submit">sign up</button>
+                    
+                    <button type="submit" name="register" class="tf-btn-modern btn-submit">
+                        <span>Daftar Sekarang</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                    <div class="login-link">
+                        Sudah punya akun? <a href="index.php">Masuk di sini</a>
+                    </div>
                 </form>
             </div>
         </div>
-        <div class="visual-section">
-            <img src="images/kursi.png" alt="Kursi" class="img-kursi">
-            <img src="images/pohon.png" alt="Pohon" class="img-pohon">
+
+        <div class="visual-section animate-scale-in">
+            <img src="images/kursi.png" alt="Kursi Modern" class="img-kursi">
+            <img src="images/pohon.png" alt="Pohon Tropis" class="img-pohon">
         </div>
     </div>
 </body>

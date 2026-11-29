@@ -12,11 +12,11 @@
  * Ambil dari: Supabase > Connect > Session pooler
  * ======================================================== */
 
-$host = getenv('DB_HOST') ?: 'aws-0-eu-west-1.pooler.supabase.com';
+$host = getenv('DB_HOST') ?: 'aws-1-ap-southeast-1.pooler.supabase.com';
 $port = getenv('DB_PORT') ?: '5432';
 $db   = getenv('DB_NAME') ?: 'postgres';
-$user = getenv('DB_USER') ?: 'postgres.uuszahbjdapyvlsqnxdl';
-$pass = getenv('DB_PASS') ?: 'ISI_PASSWORD_DATABASE';
+$user = getenv('DB_USER') ?: 'postgres.idpmgyrgkceiwothabck';
+$pass = getenv('DB_PASS') ?: 'miko1312.ya';
 
 try {
     $koneksi = new PDO(

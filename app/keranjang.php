@@ -10,12 +10,10 @@ if (!isset($_SESSION['login']) || $_SESSION['role'] !== 'user') {
 
 // === AMBIL ID USER BESERTA DATA DIRI DARI DATABASE ===
 $username = $_SESSION['username'];
-// KODE DIEDIT: Pakai SELECT * agar tidak error jika kolom no_wa tidak ada di tabel users
 $query_user = db_query($koneksi, "SELECT * FROM users WHERE username = '$username'");
 $data_user = db_fetch_assoc($query_user);
 $id_user = $data_user ? $data_user['id'] : 0;
 
-// Cek ketersediaan kolom email dan no_wa secara aman
 $email_user = isset($data_user['email']) ? $data_user['email'] : '';
 $no_wa_user = isset($data_user['no_wa']) ? $data_user['no_wa'] : (isset($data_user['no_telp']) ? $data_user['no_telp'] : '');
 
@@ -36,7 +34,6 @@ if (isset($_POST['checkout'])) {
         foreach ($id_keranjang_terpilih as $id_krj) {
             $id_krj = intval($id_krj);
             
-            // Ambil data keranjang beserta harga dasar produk
             $q_cart = db_query($koneksi, "SELECT k.*, p.harga_dasar FROM keranjang k JOIN produk p ON k.id_produk = p.id_produk WHERE k.id_keranjang = '$id_krj' AND k.id_user = '$id_user'");
             
             if ($cart_item = db_fetch_assoc($q_cart)) {
@@ -45,51 +42,47 @@ if (isset($_POST['checkout'])) {
                 $opsi = $cart_item['opsi_tambahan'];
                 $harga_dasar = $cart_item['harga_dasar'];
                 
-                // Kalkulasi total harga opsi tambahan
                 $opsi_arr = json_decode($opsi, true);
                 $total_opsi = 0;
                 if (!empty($opsi_arr)) {
                     $opsi_in = implode(',', array_map('intval', $opsi_arr));
-                    $q_op = db_query($koneksi, "SELECT SUM(harga_tambahan) as tot_op FROM opsi_produk WHERE id_opsi IN ($opsi_in)");
-                    if ($op_data = db_fetch_assoc($q_op)) {
-                        $total_opsi = $op_data['tot_op'] ?? 0;
-                    }
+                    $q_opsi = db_query($koneksi, "SELECT SUM(harga_tambahan) as total FROM opsi_produk WHERE id_opsi IN ($opsi_in)");
+                    $res_opsi = db_fetch_assoc($q_opsi);
+                    $total_opsi = $res_opsi['total'] ?? 0;
                 }
                 
-                // Rumus total harga
                 $total_harga = ($harga_dasar * $luas) + $total_opsi;
-                $tanggal = date('Y-m-d H:i:s');
+                $tgl_pesan = date('Y-m-d H:i:s');
                 
-                // Query insert sekarang menyertakan username, email, no_wa_user, dan opsi_tambahan
-                $q_insert = "INSERT INTO pesanan (id_user, username, email, no_wa_user, id_produk, opsi_tambahan, luas_m2, total_harga, status_pesanan, status_pembayaran, tanggal_pesan) 
-                             VALUES ('$id_user', '$username', '$email_user', '$no_wa_user', '$id_prod', '$opsi', '$luas', '$total_harga', 'Sedang Diproses', 'Belum Bayar', '$tanggal')";
+                $query_insert = "INSERT INTO pesanan (id_user, id_produk, luas, opsi_tambahan, total_harga, status_pesanan, status_pembayaran, tanggal_pesan, nominal_dp, nama_pemesan, email_pemesan, no_wa) 
+                                 VALUES ('$id_user', '$id_prod', '$luas', '$opsi', '$total_harga', 'Sedang Diproses', 'Belum Bayar', '$tgl_pesan', 0, '$username', '$email_user', '$no_wa_user')";
                 
-                if (db_query($koneksi, $q_insert)) {
-                    // Otomatis hapus barang dari keranjang jika berhasil masuk ke pesanan
-                    db_query($koneksi, "DELETE FROM keranjang WHERE id_keranjang = '$id_krj'");
+                if (db_query($koneksi, $query_insert)) {
+                    db_query($koneksi, "DELETE FROM keranjang WHERE id_keranjang = '$id_krj' AND id_user = '$id_user'");
                     $berhasil++;
                 }
             }
         }
         
         if ($berhasil > 0) {
-            echo "<script>alert('Mantap! $berhasil pesanan berhasil dibuat.'); window.location='paketku.php';</script>";
+            header("Location: paketku.php?checkout=success");
             exit;
         } else {
-            $error_db = db_error($koneksi);
-            echo "<script>alert('Gagal memproses pesanan: $error_db');</script>";
+            echo "<script>alert('Gagal memproses pesanan.'); window.location.href='keranjang.php';</script>";
         }
     } else {
-        echo "<script>alert('Silakan pilih minimal 1 produk terlebih dahulu!');</script>";
+        echo "<script>alert('Pilih minimal satu produk untuk di-checkout!'); window.location.href='keranjang.php';</script>";
     }
 }
 
-// === AMBIL DATA KERANJANG UNTUK DITAMPILKAN ===
-$query_keranjang = db_query($koneksi, "SELECT k.*, p.nama_produk, p.gambar_utama, p.harga_dasar 
-                                           FROM keranjang k 
-                                           JOIN produk p ON k.id_produk = p.id_produk 
-                                           WHERE k.id_user = '$id_user' 
-                                           ORDER BY k.created_at DESC");
+// === AMBIL DAFTAR BARANG DI KERANJANG ===
+$query_keranjang = db_query($koneksi, "
+    SELECT k.*, p.nama_produk, p.gambar_utama, p.harga_dasar 
+    FROM keranjang k 
+    JOIN produk p ON k.id_produk = p.id_produk 
+    WHERE k.id_user = '$id_user' 
+    ORDER BY k.id_keranjang DESC
+");
 ?>
 
 <!DOCTYPE html>
@@ -99,75 +92,308 @@ $query_keranjang = db_query($koneksi, "SELECT k.*, p.nama_produk, p.gambar_utama
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Keranjang Belanja - Teguh Furniture</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/modern-theme.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="js/page-transitions.js" defer></script>
     <style>
-        /* === KODE CSS DASAR === */
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #f4f6f9; color: #333; overflow-x: hidden; padding-bottom: 100px; }
-        .container { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+        body { 
+            background-color: #f7f9f7; 
+            color: #2b332c; 
+            overflow-x: hidden; 
+            padding-bottom: 120px; 
+            margin: 0;
+        }
+        .container { 
+            max-width: 1050px; 
+            margin: 0 auto; 
+            padding: 0 24px; 
+        }
         
         /* NAVBAR */
-        .navbar-wrapper { background-color: #e5e5e5; border-bottom: 12px solid #ffffff; position: sticky; top: 0; z-index: 100; }
-        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; max-width: 1150px; margin: 0 auto; }
-        .logo { display: flex; align-items: center; gap: 12px; }
-        .logo img { height: 65px; object-fit: contain; }
+        .navbar-wrapper {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+        .navbar { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 14px 24px; 
+            max-width: 1180px; 
+            margin: 0 auto; 
+        }
+        .logo a { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            text-decoration: none; 
+            color: inherit; 
+        }
+        .logo img { height: 52px; object-fit: contain; }
         .logo-text { display: flex; flex-direction: column; line-height: 1.1; }
-        .logo-text .teguh { font-weight: 900; font-size: 1.3rem; color: #000; }
-        .logo-text .furniture { font-weight: 700; font-size: 0.95rem; color: #4b5e2d; }
-        .search-bar { flex: 1; max-width: 500px; margin: 0 30px; position: relative; }
-        .search-bar input { width: 100%; padding: 10px 40px 10px 20px; border-radius: 25px; border: 1px solid #ccc; outline: none; font-size: 1rem; }
-        .search-bar button { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #888; cursor: pointer; font-size: 1.1rem; }
-        .search-bar button:hover { color: #4b5e2d; }
-        .nav-icons { display: flex; gap: 20px; align-items: center; }
-        .nav-icons i { color: #4b5e2d; font-size: 1.4rem; cursor: pointer; } 
-        .user-info { display: flex; align-items: center; gap: 15px; margin-left: 10px; border-left: 1px solid #ddd; padding-left: 20px; }
-        .user-name { font-size: 0.9rem; font-weight: 600; color: #555; }
-        .btn-logout { color: #e74c3c; text-decoration: none; font-size: 0.9rem; font-weight: bold; }
+        .logo-text .teguh { font-weight: 800; font-size: 1.25rem; color: #1a2217; }
+        .logo-text .furniture { font-weight: 700; font-size: 0.82rem; color: var(--primary); letter-spacing: 1.5px; }
 
-        /* === UI KERANJANG === */
-        .page-title { font-size: 1.5rem; font-weight: 800; margin: 30px 0 20px; color: #111; }
-        
-        .cart-header { background: #fff; padding: 15px 20px; border-radius: 8px; display: flex; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 15px; font-weight: 700; color: #555; }
-        .cart-header .col-produk { flex: 1; padding-left: 15px; }
-        .cart-header .col-harga { width: 150px; text-align: right; }
+        .search-bar { flex: 1; max-width: 450px; margin: 0 30px; position: relative; }
+        .search-bar input { width: 100%; padding: 12px 48px 12px 22px; border-radius: 99px; border: 1.5px solid #d9e3db; background: #ffffff; outline: none; font-size: 0.95rem; }
+        .search-bar button { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: var(--primary-light); border: none; color: var(--primary); cursor: pointer; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+        .nav-icons { display: flex; gap: 16px; align-items: center; }
+        .nav-icons a.icon-btn { color: var(--text-main); text-decoration: none; width: 42px; height: 42px; border-radius: 50%; background: #f0f4f0; display: flex; align-items: center; justify-content: center; transition: all 0.25s ease; } 
+        .nav-icons a.icon-btn i { color: var(--primary); font-size: 1.15rem; }
+        .nav-icons a.icon-btn:hover { background: var(--primary); color: #fff; transform: translateY(-2px); }
+        .nav-icons a.icon-btn:hover i { color: #fff; }
+
+        .user-info { display: flex; align-items: center; gap: 14px; margin-left: 8px; border-left: 1.5px solid #e2eae3; padding-left: 18px; }
+        .user-name { font-size: 0.92rem; font-weight: 600; color: #3f4d43; }
+        .btn-logout { color: #dc2626; text-decoration: none; font-size: 0.88rem; font-weight: 700; background: #fee2e2; padding: 6px 14px; border-radius: 99px; }
+
+        /* HEADER PAGE */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 32px 0 24px 0;
+        }
+        .page-title { 
+            font-size: 1.8rem; 
+            font-weight: 800; 
+            color: #1a2217; 
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .page-title i { color: var(--primary); }
+        .btn-back-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #526155;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 8px 16px;
+            background: #ffffff;
+            border-radius: 99px;
+            border: 1px solid #e2eae3;
+            transition: all 0.2s ease;
+        }
+        .btn-back-home:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+            transform: translateX(-3px);
+        }
+
+        /* CART LIST */
+        .cart-header { 
+            background: #ffffff; 
+            padding: 16px 24px; 
+            border-radius: 14px; 
+            display: flex; 
+            align-items: center; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03); 
+            margin-bottom: 16px; 
+            font-weight: 700; 
+            color: #4b5563; 
+            border: 1px solid #edf2ed;
+        }
+        .cart-header .col-produk { flex: 1; padding-left: 18px; }
+        .cart-header .col-harga { width: 170px; text-align: right; }
         .cart-header .col-aksi { width: 80px; text-align: center; }
 
-        .cart-item { background: #fff; padding: 20px; border-radius: 8px; display: flex; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 15px; transition: 0.3s; }
-        .cart-item:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .cart-item { 
+            background: #ffffff; 
+            padding: 22px 24px; 
+            border-radius: 18px; 
+            display: flex; 
+            align-items: center; 
+            box-shadow: 0 4px 14px rgba(0,0,0,0.03); 
+            margin-bottom: 16px; 
+            transition: all 0.3s ease; 
+            border: 1px solid #edf2ed;
+        }
+        .cart-item:hover { 
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(45, 64, 30, 0.08); 
+            border-color: #d1ded3;
+        }
         
-        .custom-checkbox { width: 20px; height: 20px; accent-color: #4b5e2d; cursor: pointer; margin-right: 15px; }
+        .custom-checkbox { 
+            width: 22px; 
+            height: 22px; 
+            accent-color: var(--primary); 
+            cursor: pointer; 
+            margin-right: 18px; 
+        }
         
-        .item-info { display: flex; flex: 1; gap: 15px; align-items: center; }
-        .item-img { width: 90px; height: 90px; border-radius: 8px; object-fit: cover; border: 1px solid #eee; }
-        .item-details h3 { font-size: 1.1rem; color: #111; margin-bottom: 5px; }
-        .item-desc { font-size: 0.85rem; color: #666; line-height: 1.4; }
-        .item-badge { display: inline-block; background: #e8f5e9; color: #27ae60; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; margin-top: 5px; }
+        .item-info { 
+            display: flex; 
+            flex: 1; 
+            gap: 20px; 
+            align-items: center; 
+        }
+        .item-img { 
+            width: 95px; 
+            height: 95px; 
+            border-radius: 14px; 
+            object-fit: cover; 
+            border: 1px solid #eef3ef; 
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .item-details h3 { 
+            font-size: 1.15rem; 
+            font-weight: 800; 
+            color: #1a2217; 
+            margin-bottom: 6px; 
+        }
+        .item-desc { 
+            font-size: 0.9rem; 
+            color: #556658; 
+            line-height: 1.5; 
+        }
+        .item-badge { 
+            display: inline-block; 
+            background: var(--primary-light); 
+            color: var(--primary); 
+            padding: 4px 10px; 
+            border-radius: 99px; 
+            font-size: 0.78rem; 
+            font-weight: 700; 
+            margin-top: 8px; 
+        }
         
-        .item-price-total { width: 150px; text-align: right; font-weight: 800; font-size: 1.1rem; color: #b58550; }
+        .item-price-total { 
+            width: 170px; 
+            text-align: right; 
+            font-weight: 800; 
+            font-size: 1.25rem; 
+            color: var(--primary); 
+        }
         
         .item-action { width: 80px; text-align: center; }
-        .btn-delete { color: #e74c3c; font-size: 1.2rem; transition: 0.3s; cursor: pointer; text-decoration: none; }
-        .btn-delete:hover { color: #c0392b; transform: scale(1.1); }
+        .btn-delete { 
+            color: #9ca3af; 
+            font-size: 1.2rem; 
+            transition: all 0.2s ease; 
+            cursor: pointer; 
+            text-decoration: none; 
+            padding: 8px;
+            border-radius: 8px;
+        }
+        .btn-delete:hover { 
+            color: #ef4444; 
+            background: #fee2e2;
+            transform: scale(1.1); 
+        }
 
-        /* === BOTTOM BAR (FIXED) === */
-        .bottom-bar { background-color: #fff; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 1000px; box-shadow: 0 -4px 10px rgba(0,0,0,0.05); z-index: 90; border-top-left-radius: 12px; border-top-right-radius: 12px; }
-        .bottom-left { display: flex; align-items: center; gap: 10px; font-weight: 600; color: #333; }
-        .bottom-right { display: flex; align-items: center; gap: 25px; }
+        /* BOTTOM BAR (STICKY CHECKOUT) */
+        .bottom-bar { 
+            background: rgba(255, 255, 255, 0.95); 
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 18px 36px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            position: fixed; 
+            bottom: 0; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            width: 100%; 
+            max-width: 1050px; 
+            box-shadow: 0 -8px 25px rgba(0,0,0,0.08); 
+            z-index: 90; 
+            border-top-left-radius: 24px; 
+            border-top-right-radius: 24px; 
+            border: 1px solid rgba(0,0,0,0.06);
+            border-bottom: none;
+        }
+        .bottom-left { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            font-weight: 700; 
+            color: #374151; 
+        }
+        .bottom-right { 
+            display: flex; 
+            align-items: center; 
+            gap: 28px; 
+        }
         .total-section { text-align: right; }
-        .total-label { font-size: 0.9rem; color: #555; font-weight: 600; }
-        .total-price { font-size: 1.8rem; font-weight: 900; color: #b58550; line-height: 1.1; }
+        .total-label { font-size: 0.88rem; color: #6b7280; font-weight: 600; margin-bottom: 2px; }
+        .total-price { font-size: 1.85rem; font-weight: 900; color: var(--primary); line-height: 1.1; }
         
-        .btn-checkout { background-color: #384e1b; color: #ffffff; border: none; padding: 12px 35px; border-radius: 8px; font-size: 1.1rem; font-weight: 800; cursor: pointer; transition: 0.3s; }
-        .btn-checkout:hover { background-color: #273812; }
-        .btn-checkout:disabled { background-color: #ccc; cursor: not-allowed; }
+        .btn-checkout { 
+            background-color: var(--primary); 
+            color: #ffffff; 
+            border: none; 
+            padding: 14px 38px; 
+            border-radius: 99px; 
+            font-size: 1.05rem; 
+            font-weight: 800; 
+            cursor: pointer; 
+            transition: all 0.25s ease; 
+            box-shadow: 0 4px 15px var(--primary-glow);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-checkout:hover { 
+            background-color: var(--primary-hover); 
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(45, 64, 30, 0.3);
+        }
+        .btn-checkout:disabled { 
+            background-color: #cbd5e1; 
+            cursor: not-allowed; 
+            box-shadow: none;
+            transform: none;
+        }
 
         /* EMPTY STATE */
-        .empty-cart { text-align: center; padding: 50px 20px; background: #fff; border-radius: 12px; margin-top: 30px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        .empty-cart i { font-size: 5rem; color: #ddd; margin-bottom: 20px; }
-        .empty-cart h2 { color: #333; margin-bottom: 10px; }
-        .empty-cart p { color: #777; margin-bottom: 20px; }
-        .btn-belanja { background-color: #4b5e2d; color: #fff; padding: 10px 25px; text-decoration: none; border-radius: 8px; font-weight: bold; transition: 0.3s; display: inline-block;}
-        .btn-belanja:hover { background-color: #384e1b; }
+        .empty-cart { 
+            text-align: center; 
+            padding: 70px 24px; 
+            background: #ffffff; 
+            border-radius: 24px; 
+            margin-top: 20px; 
+            box-shadow: 0 6px 20px rgba(0,0,0,0.04); 
+            border: 1px solid #edf2ed;
+        }
+        .empty-cart i { 
+            font-size: 4.5rem; 
+            color: #cbdad0; 
+            margin-bottom: 20px; 
+        }
+        .empty-cart h2 { 
+            color: #1a2217; 
+            margin-bottom: 8px; 
+            font-weight: 800;
+        }
+        .empty-cart p { 
+            color: #64748b; 
+            margin-bottom: 24px; 
+            max-width: 420px;
+            margin-left: auto;
+            margin-right: auto;
+        }
 
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; gap: 15px; }
+            .cart-header { display: none; }
+            .cart-item { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .item-price-total { text-align: left; width: 100%; }
+            .bottom-bar { flex-direction: column; gap: 15px; padding: 15px 20px; border-radius: 0; }
+            .bottom-right { width: 100%; justify-content: space-between; }
+        }
     </style>
 </head>
 <body>
@@ -175,16 +401,18 @@ $query_keranjang = db_query($koneksi, "SELECT k.*, p.nama_produk, p.gambar_utama
     <div class="navbar-wrapper">
         <nav class="navbar">
             <div class="logo">
-                <img src="images/logo.png" alt="Teguh Furniture">
-                <div class="logo-text">
-                    <span class="teguh">TEGUH</span>
-                    <span class="furniture">FURNITURE</span>
-                </div>
+                <a href="home.php">
+                    <img src="images/logo.png" alt="Teguh Furniture">
+                    <div class="logo-text">
+                        <span class="teguh">TEGUH</span>
+                        <span class="furniture">FURNITURE</span>
+                    </div>
+                </a>
             </div>
             
             <div class="search-bar">
                 <form action="home.php" method="GET" style="margin: 0; display: flex; width: 100%; position: relative;">
-                    <input type="text" name="cari" placeholder="cari furniture impianmu">
+                    <input type="text" name="cari" placeholder="Cari furniture impianmu...">
                     <button type="submit">
                         <i class="fa-solid fa-magnifying-glass"></i>
                     </button>
@@ -192,28 +420,33 @@ $query_keranjang = db_query($koneksi, "SELECT k.*, p.nama_produk, p.gambar_utama
             </div>
             
             <div class="nav-icons">
-                <a href="keranjang.php" style="color: #4b5e2d;"><i class="fa-solid fa-cart-shopping"></i></a>
-                <a href="chat.php" style="color: inherit; text-decoration: none;"><i class="fa-solid fa-comment-dots"></i></a>
-                <div class="user-info">
-                    <span class="user-name">Halo, <?php echo htmlspecialchars($_SESSION['username']); ?>!</span>
-                    <a href="logout.php" class="btn-logout">Logout</a>
-                </div>
-                
-                <a href="home.php" style="color: #4b5e2d; font-size: 1.4rem; text-decoration: none; padding-left: 15px; border-left: 1px solid #ddd;" title="Kembali">
-                    <i class="fa-solid fa-arrow-left"></i>
+                <a href="keranjang.php" class="icon-btn" style="background: var(--primary);" title="Keranjang">
+                    <i class="fa-solid fa-cart-shopping" style="color: #fff;"></i>
                 </a>
+                <a href="chat.php" class="icon-btn" title="Chat Admin">
+                    <i class="fa-solid fa-comment-dots"></i>
+                </a>
+                <div class="user-info">
+                    <span class="user-name">Hai, <?= htmlspecialchars($_SESSION['username']); ?>!</span>
+                    <a href="logout.php" class="btn-logout">Keluar</a>
                 </div>
+            </div>
         </nav>
     </div>
 
-    <div class="container">
-        <h2 class="page-title">Keranjang Belanja</h2>
+    <div class="container animate-enter">
+        <div class="page-header">
+            <h2 class="page-title"><i class="fa-solid fa-cart-shopping"></i> Keranjang Belanja</h2>
+            <a href="home.php" class="btn-back-home">
+                <i class="fa-solid fa-arrow-left"></i> Lanjut Belanja
+            </a>
+        </div>
 
         <?php if (db_num_rows($query_keranjang) > 0) { ?>
             
             <div class="cart-header">
                 <input type="checkbox" class="custom-checkbox" id="checkMaster" checked>
-                <div class="col-produk">Produk</div>
+                <div class="col-produk">Detail Produk</div>
                 <div class="col-harga">Subtotal</div>
                 <div class="col-aksi">Aksi</div>
             </div>
@@ -222,10 +455,9 @@ $query_keranjang = db_query($koneksi, "SELECT k.*, p.nama_produk, p.gambar_utama
                 
                 <?php 
                 while ($item = db_fetch_assoc($query_keranjang)) { 
-                    // Hitung Opsi Tambahan
                     $opsi_arr = json_decode($item['opsi_tambahan'], true);
                     $total_opsi = 0;
-                    $nama_opsi_text = "Tanpa opsi tambahan";
+                    $nama_opsi_text = "Tanpa opsi kustom tambahan";
                     
                     if (!empty($opsi_arr)) {
                         $opsi_in = implode(',', array_map('intval', $opsi_arr));
@@ -238,7 +470,6 @@ $query_keranjang = db_query($koneksi, "SELECT k.*, p.nama_produk, p.gambar_utama
                         $nama_opsi_text = implode(', ', $arr_nama);
                     }
 
-                    // Hitung Subtotal (Harga Dasar x Luas) + Total Opsi
                     $harga_luas = $item['harga_dasar'] * $item['luas'];
                     $subtotal_item = $harga_luas + $total_opsi;
                 ?>
@@ -251,8 +482,8 @@ $query_keranjang = db_query($koneksi, "SELECT k.*, p.nama_produk, p.gambar_utama
                         <div class="item-details">
                             <h3><?= htmlspecialchars($item['nama_produk']); ?></h3>
                             <div class="item-desc">
-                                Luas: <strong><?= $item['luas']; ?> m²</strong> <br>
-                                Opsi: <em><?= htmlspecialchars($nama_opsi_text); ?></em>
+                                Ukuran Luas: <strong><?= $item['luas']; ?> m²</strong> <br>
+                                Opsi Pilihan: <em><?= htmlspecialchars($nama_opsi_text); ?></em>
                             </div>
                             <span class="item-badge">Harga Dasar: Rp<?= number_format($item['harga_dasar'], 0, ',', '.'); ?>/m²</span>
                         </div>
@@ -263,7 +494,7 @@ $query_keranjang = db_query($koneksi, "SELECT k.*, p.nama_produk, p.gambar_utama
                     </div>
                     
                     <div class="item-action">
-                        <a href="keranjang.php?del=<?= $item['id_keranjang']; ?>" class="btn-delete" title="Hapus dari keranjang" onclick="return confirm('Hapus produk ini dari keranjang?');">
+                        <a href="keranjang.php?del=<?= $item['id_keranjang']; ?>" class="btn-delete" title="Hapus dari keranjang" onclick="return confirm('Hapus produk ini dari keranjang belanja Anda?');">
                             <i class="fa-solid fa-trash-can"></i>
                         </a>
                     </div>
@@ -274,24 +505,29 @@ $query_keranjang = db_query($koneksi, "SELECT k.*, p.nama_produk, p.gambar_utama
                 <div class="bottom-bar">
                     <div class="bottom-left">
                         <input type="checkbox" class="custom-checkbox" id="checkSemuaBawah" checked>
-                        <span>Pilih Semua</span>
+                        <span>Pilih Semua Barang</span>
                     </div>
                     <div class="bottom-right">
                         <div class="total-section">
-                            <div class="total-label">Total Belanja</div>
+                            <div class="total-label">Total Pembayaran</div>
                             <div class="total-price" id="grandTotalText">Rp0</div>
                         </div>
-                        <button type="submit" name="checkout" class="btn-checkout" id="btnCheckout">Pesan Sekarang (<span id="totalChecked">0</span>)</button>
+                        <button type="submit" name="checkout" class="btn-checkout" id="btnCheckout">
+                            <span>Checkout Sekarang</span>
+                            <span style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 99px; font-size: 0.9rem;" id="totalChecked">0</span>
+                        </button>
                     </div>
                 </div>
             </form>
 
         <?php } else { ?>
-            <div class="empty-cart">
-                <i class="fa-solid fa-cart-arrow-down"></i>
-                <h2>Keranjangmu masih kosong nih!</h2>
-                <p>Yuk, cari furniture impianmu dan wujudkan ruangan idaman sekarang.</p>
-                <a href="home.php" class="btn-belanja">Belanja Sekarang</a>
+            <div class="empty-cart animate-scale-in">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <h2>Keranjang Belanja Anda Masih Kosong</h2>
+                <p>Temukan sentuhan keindahan furnitur kayu berkualitas untuk menghidupkan ruang hunian impian Anda sekarang.</p>
+                <a href="home.php" class="tf-btn-modern">
+                    <i class="fa-solid fa-store"></i> Jelajahi Koleksi Sekarang
+                </a>
             </div>
         <?php } ?>
 
